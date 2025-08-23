@@ -1,0 +1,339 @@
+# Docker Compose Configuration for AEON-FORGE MCP Services
+# Production-ready deployment for external MCP servers
+
+version: '3.8'
+
+services:
+  # High Priority MCP Services
+  codacity-mcp:
+    build:
+      context: ./mcp-services/codacity
+      dockerfile: Dockerfile
+    container_name: aeon-forge-codacity
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - SERVICE_NAME=codacity
+      - CODACY_API_TOKEN=${CODACY_API_TOKEN}
+      - LOG_LEVEL=info
+    volumes:
+      - ./logs/codacity:/app/logs
+      - ./data/codacity:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - mcp-network
+    labels:
+      - "aeon-forge.service=mcp"
+      - "aeon-forge.priority=high"
+      - "aeon-forge.type=security"
+
+  markitdown-mcp:
+    build:
+      context: ./mcp-services/markitdown
+      dockerfile: Dockerfile
+    container_name: aeon-forge-markitdown
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
+      - SERVICE_NAME=markitdown
+      - MAX_FILE_SIZE=10MB
+      - PROCESSING_TIMEOUT=30000
+      - LOG_LEVEL=info
+    volumes:
+      - ./logs/markitdown:/app/logs
+      - ./data/markitdown:/app/data
+      - ./uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - mcp-network
+    labels:
+      - "aeon-forge.service=mcp"
+      - "aeon-forge.priority=high"
+      - "aeon-forge.type=conversion"
+
+  # Medium Priority MCP Services
+  imagesorcery-mcp:
+    build:
+      context: ./mcp-services/imagesorcery
+      dockerfile: Dockerfile
+    container_name: aeon-forge-imagesorcery
+    ports:
+      - "3003:3003"
+    environment:
+      - NODE_ENV=production
+      - PORT=3003
+      - SERVICE_NAME=imagesorcery
+      - MAX_IMAGE_SIZE=5MB
+      - SUPPORTED_FORMATS=jpg,png,gif,bmp,tiff,webp
+      - LOG_LEVEL=info
+    volumes:
+      - ./logs/imagesorcery:/app/logs
+      - ./data/imagesorcery:/app/data
+      - ./images:/app/images
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - mcp-network
+    labels:
+      - "aeon-forge.service=mcp"
+      - "aeon-forge.priority=medium"
+      - "aeon-forge.type=vision"
+
+  huggingface-mcp:
+    build:
+      context: ./mcp-services/huggingface
+      dockerfile: Dockerfile
+    container_name: aeon-forge-huggingface
+    ports:
+      - "3004:3004"
+    environment:
+      - NODE_ENV=production
+      - PORT=3004
+      - SERVICE_NAME=huggingface
+      - HUGGINGFACE_API_TOKEN=${HUGGINGFACE_API_TOKEN}
+      - MAX_INFERENCE_TIME=30000
+      - CACHE_ENABLED=true
+      - LOG_LEVEL=info
+    volumes:
+      - ./logs/huggingface:/app/logs
+      - ./data/huggingface:/app/data
+      - ./models:/app/models
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - mcp-network
+    labels:
+      - "aeon-forge.service=mcp"
+      - "aeon-forge.priority=medium"
+      - "aeon-forge.type=ml"
+
+  firecrawl-mcp:
+    build:
+      context: ./mcp-services/firecrawl
+      dockerfile: Dockerfile
+    container_name: aeon-forge-firecrawl
+    ports:
+      - "3005:3005"
+    environment:
+      - NODE_ENV=production
+      - PORT=3005
+      - SERVICE_NAME=firecrawl
+      - FIRECRAWL_API_KEY=${FIRECRAWL_API_KEY}
+      - MAX_PAGES=100
+      - TIMEOUT=60000
+      - RESPECT_ROBOTS=true
+      - LOG_LEVEL=info
+    volumes:
+      - ./logs/firecrawl:/app/logs
+      - ./data/firecrawl:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3005/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - mcp-network
+    labels:
+      - "aeon-forge.service=mcp"
+      - "aeon-forge.priority=medium"
+      - "aeon-forge.type=scraping"
+
+  # Low Priority MCP Services (Optional)
+  deepwiki-mcp:
+    build:
+      context: ./mcp-services/deepwiki
+      dockerfile: Dockerfile
+    container_name: aeon-forge-deepwiki
+    ports:
+      - "3006:3006"
+    environment:
+      - NODE_ENV=production
+      - PORT=3006
+      - SERVICE_NAME=deepwiki
+      - DEEPWIKI_API_KEY=${DEEPWIKI_API_KEY}
+      - MAX_QUERY_RESULTS=50
+      - INDEXING_ENABLED=true
+      - LOG_LEVEL=info
+    volumes:
+      - ./logs/deepwiki:/app/logs
+      - ./data/deepwiki:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3006/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - mcp-network
+    profiles:
+      - low-priority
+    labels:
+      - "aeon-forge.service=mcp"
+      - "aeon-forge.priority=low"
+      - "aeon-forge.type=repository"
+
+  notion-mcp:
+    build:
+      context: ./mcp-services/notion
+      dockerfile: Dockerfile
+    container_name: aeon-forge-notion
+    ports:
+      - "3007:3007"
+    environment:
+      - NODE_ENV=production
+      - PORT=3007
+      - SERVICE_NAME=notion
+      - NOTION_API_KEY=${NOTION_API_KEY}
+      - NOTION_DATABASE_ID=${NOTION_DATABASE_ID}
+      - MAX_PAGE_SIZE=1048576
+      - LOG_LEVEL=info
+    volumes:
+      - ./logs/notion:/app/logs
+      - ./data/notion:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3007/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - mcp-network
+    profiles:
+      - low-priority
+    labels:
+      - "aeon-forge.service=mcp"
+      - "aeon-forge.priority=low"
+      - "aeon-forge.type=productivity"
+
+  # MCP Service Discovery & Health Monitor
+  mcp-monitor:
+    build:
+      context: ./mcp-services/monitor
+      dockerfile: Dockerfile
+    container_name: aeon-forge-mcp-monitor
+    ports:
+      - "3100:3100"
+    environment:
+      - NODE_ENV=production
+      - PORT=3100
+      - MONITOR_INTERVAL=30000
+      - HEALTH_CHECK_TIMEOUT=5000
+      - ALERT_WEBHOOK=${ALERT_WEBHOOK_URL}
+    volumes:
+      - ./logs/monitor:/app/logs
+      - ./config/mcp-config.json:/app/config.json:ro
+    depends_on:
+      - codacity-mcp
+      - markitdown-mcp
+      - imagesorcery-mcp
+      - huggingface-mcp
+      - firecrawl-mcp
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3100/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - mcp-network
+    labels:
+      - "aeon-forge.service=monitor"
+      - "aeon-forge.priority=critical"
+      - "aeon-forge.type=system"
+
+  # Reverse Proxy for MCP Services
+  mcp-gateway:
+    image: nginx:alpine
+    container_name: aeon-forge-mcp-gateway
+    ports:
+      - "8080:80"
+    volumes:
+      - ./docker/nginx/mcp-gateway.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./logs/gateway:/var/log/nginx
+    depends_on:
+      - codacity-mcp
+      - markitdown-mcp
+      - imagesorcery-mcp
+      - huggingface-mcp
+      - firecrawl-mcp
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - mcp-network
+    labels:
+      - "aeon-forge.service=gateway"
+      - "aeon-forge.priority=high"
+      - "aeon-forge.type=infrastructure"
+
+networks:
+  mcp-network:
+    driver: bridge
+    name: aeon-forge-mcp
+    labels:
+      - "aeon-forge.network=mcp"
+
+volumes:
+  mcp-logs:
+    driver: local
+    name: aeon-forge-mcp-logs
+  mcp-data:
+    driver: local  
+    name: aeon-forge-mcp-data
+  mcp-uploads:
+    driver: local
+    name: aeon-forge-mcp-uploads
+
+# Deployment Configurations
+x-deploy: &default-deploy
+  replicas: 1
+  restart_policy:
+    condition: unless-stopped
+    max_attempts: 3
+  resources:
+    limits:
+      cpus: '0.5'
+      memory: 512M
+    reservations:
+      cpus: '0.25'
+      memory: 256M
+
+# Health Check Configurations  
+x-healthcheck: &default-healthcheck
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 40s
+
+# Logging Configuration
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"

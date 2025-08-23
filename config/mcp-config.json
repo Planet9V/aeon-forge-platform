@@ -1,0 +1,298 @@
+{
+  "version": "2.0.0",
+  "updated": "2025-08-23T20:30:00.000Z",
+  "environment": "production-ready",
+  "description": "AEON-FORGE MCP Server Configuration",
+  "servers": {
+    "context7": {
+      "name": "Context7",
+      "displayName": "Context7 Documentation Service",
+      "status": "active",
+      "type": "core",
+      "capabilities": ["documentation", "library-patterns", "best-practices", "code-examples"],
+      "priority": "high",
+      "endpoint": "mcp://context7",
+      "healthEndpoint": "mcp://context7/health",
+      "authentication": {
+        "required": false,
+        "type": "builtin"
+      },
+      "rateLimit": {
+        "requests": 100,
+        "window": "1m"
+      }
+    },
+    "playwright": {
+      "name": "Playwright",
+      "displayName": "Playwright Browser Automation",
+      "status": "active",
+      "type": "core",
+      "capabilities": ["browser-automation", "testing", "performance-monitoring", "screenshot-capture"],
+      "priority": "high",
+      "endpoint": "mcp://playwright",
+      "healthEndpoint": "mcp://playwright/health",
+      "authentication": {
+        "required": false,
+        "type": "builtin"
+      },
+      "rateLimit": {
+        "requests": 50,
+        "window": "1m"
+      }
+    },
+    "perplexity": {
+      "name": "Perplexity",
+      "displayName": "Perplexity AI Research Service",
+      "status": "active",
+      "type": "core",
+      "capabilities": ["deep-research", "multi-source-analysis", "fact-checking", "reasoning"],
+      "priority": "high",
+      "endpoint": "mcp://perplexity",
+      "healthEndpoint": "mcp://perplexity/health",
+      "authentication": {
+        "required": false,
+        "type": "builtin"
+      },
+      "rateLimit": {
+        "requests": 30,
+        "window": "1m"
+      }
+    },
+    "codacity": {
+      "name": "Codacity",
+      "displayName": "Codacity Code Quality & Security",
+      "status": "pending",
+      "type": "external",
+      "capabilities": ["sast-analysis", "secrets-detection", "dependency-scanning", "code-quality", "iac-security"],
+      "priority": "high",
+      "port": 3001,
+      "endpoint": "http://localhost:3001",
+      "healthEndpoint": "http://localhost:3001/health",
+      "mcpEndpoint": "http://localhost:3001/mcp/call",
+      "repository": "https://github.com/codacy/codacy-mcp-server",
+      "installMethod": "npm",
+      "package": "@codacy/mcp-server",
+      "authentication": {
+        "required": true,
+        "type": "api-key",
+        "envVar": "CODACY_API_TOKEN",
+        "description": "Codacy API token for authentication"
+      },
+      "configuration": {
+        "supportedLanguages": ["javascript", "typescript", "python", "java", "go", "rust"],
+        "analysisTypes": ["security", "complexity", "duplication", "coverage"]
+      },
+      "rateLimit": {
+        "requests": 50,
+        "window": "1h"
+      }
+    },
+    "markitdown": {
+      "name": "Mark it Down",
+      "displayName": "Mark it Down Document Converter",
+      "status": "pending",
+      "type": "external",
+      "capabilities": ["document-conversion", "pdf-processing", "audio-transcription", "image-ocr"],
+      "priority": "high",
+      "port": 3002,
+      "endpoint": "http://localhost:3002",
+      "healthEndpoint": "http://localhost:3002/health",
+      "mcpEndpoint": "http://localhost:3002/mcp/call",
+      "repository": "https://github.com/microsoft/markitdown",
+      "installMethod": "npm",
+      "package": "@microsoft/markitdown-mcp",
+      "authentication": {
+        "required": false,
+        "type": "none"
+      },
+      "configuration": {
+        "supportedFormats": {
+          "input": ["pdf", "docx", "xlsx", "pptx", "jpg", "png", "mp3", "wav"],
+          "output": ["markdown", "json", "html"]
+        },
+        "maxFileSize": "10MB",
+        "timeout": "30s"
+      },
+      "rateLimit": {
+        "requests": 20,
+        "window": "1m"
+      }
+    },
+    "imagesorcery": {
+      "name": "Image Sorcery",
+      "displayName": "Image Sorcery Computer Vision",
+      "status": "pending",
+      "type": "external",
+      "capabilities": ["computer-vision", "ocr", "image-editing", "object-detection", "image-generation"],
+      "priority": "medium",
+      "port": 3003,
+      "endpoint": "http://localhost:3003",
+      "healthEndpoint": "http://localhost:3003/health",
+      "mcpEndpoint": "http://localhost:3003/mcp/call",
+      "repository": "https://github.com/sunriseapps/imagesorcery-mcp",
+      "installMethod": "github",
+      "authentication": {
+        "required": false,
+        "type": "none"
+      },
+      "configuration": {
+        "supportedFormats": ["jpg", "png", "gif", "bmp", "tiff", "webp"],
+        "maxImageSize": "5MB",
+        "operations": ["resize", "crop", "filter", "detect", "extract-text"]
+      },
+      "rateLimit": {
+        "requests": 15,
+        "window": "1m"
+      }
+    },
+    "huggingface": {
+      "name": "Hugging Face Models",
+      "displayName": "Hugging Face Model Hub",
+      "status": "pending",
+      "type": "external",
+      "capabilities": ["ml-models", "datasets", "model-training", "inference", "spaces-integration"],
+      "priority": "medium",
+      "port": 3004,
+      "endpoint": "http://localhost:3004",
+      "healthEndpoint": "http://localhost:3004/health",
+      "mcpEndpoint": "http://localhost:3004/mcp/call",
+      "repository": "https://huggingface.co/docs/api-inference",
+      "installMethod": "pip",
+      "package": "huggingface-hub",
+      "authentication": {
+        "required": true,
+        "type": "api-key",
+        "envVar": "HUGGINGFACE_API_TOKEN",
+        "description": "Hugging Face API token for model access"
+      },
+      "configuration": {
+        "modelTypes": ["text-generation", "text-classification", "image-classification", "object-detection"],
+        "maxInferenceTime": "30s",
+        "cachingEnabled": true
+      },
+      "rateLimit": {
+        "requests": 100,
+        "window": "1h"
+      }
+    },
+    "firecrawl": {
+      "name": "Firecrawl",
+      "displayName": "Firecrawl Web Scraping Service",
+      "status": "pending",
+      "type": "external",
+      "capabilities": ["web-scraping", "data-extraction", "crawling", "structured-data", "batch-processing"],
+      "priority": "medium",
+      "port": 3005,
+      "endpoint": "http://localhost:3005",
+      "healthEndpoint": "http://localhost:3005/health",
+      "mcpEndpoint": "http://localhost:3005/mcp/call",
+      "repository": "https://github.com/firecrawl/firecrawl-mcp-server",
+      "installMethod": "npm",
+      "package": "@firecrawl/mcp-server",
+      "authentication": {
+        "required": true,
+        "type": "api-key",
+        "envVar": "FIRECRAWL_API_KEY",
+        "description": "Firecrawl API key for web scraping access"
+      },
+      "configuration": {
+        "maxPages": 100,
+        "timeout": "60s",
+        "respectRobots": true,
+        "outputFormats": ["json", "markdown", "csv"]
+      },
+      "rateLimit": {
+        "requests": 10,
+        "window": "1m"
+      }
+    },
+    "deepwiki": {
+      "name": "Deep Wiki",
+      "displayName": "Deep Wiki Repository Query Service",
+      "status": "pending",
+      "type": "external",
+      "capabilities": ["repository-queries", "code-search", "documentation-extraction"],
+      "priority": "low",
+      "port": 3006,
+      "endpoint": "http://localhost:3006",
+      "healthEndpoint": "http://localhost:3006/health",
+      "mcpEndpoint": "http://localhost:3006/mcp/call",
+      "repository": "https://github.com/regenrek/deepwiki-mcp",
+      "installMethod": "github",
+      "authentication": {
+        "required": true,
+        "type": "api-key",
+        "envVar": "DEEPWIKI_API_KEY",
+        "description": "Deep Wiki API key for repository access"
+      },
+      "configuration": {
+        "supportedVCS": ["github", "gitlab", "bitbucket"],
+        "maxQueryResults": 50,
+        "indexingEnabled": true
+      },
+      "rateLimit": {
+        "requests": 25,
+        "window": "1m"
+      }
+    },
+    "notion": {
+      "name": "Notion",
+      "displayName": "Notion Workspace Integration",
+      "status": "pending",
+      "type": "external",
+      "capabilities": ["productivity", "documentation", "collaboration", "database-operations"],
+      "priority": "low",
+      "port": 3007,
+      "endpoint": "http://localhost:3007",
+      "healthEndpoint": "http://localhost:3007/health",
+      "mcpEndpoint": "http://localhost:3007/mcp/call",
+      "repository": "https://github.com/makenotion/notion-mcp-server",
+      "installMethod": "npm",
+      "package": "@notion/mcp-server",
+      "authentication": {
+        "required": true,
+        "type": "oauth",
+        "envVars": ["NOTION_API_KEY", "NOTION_DATABASE_ID"],
+        "description": "Notion API integration token and database ID"
+      },
+      "configuration": {
+        "operations": ["read", "write", "create", "update", "delete"],
+        "supportedBlocks": ["paragraph", "heading", "list", "code", "table"],
+        "maxPageSize": "1MB"
+      },
+      "rateLimit": {
+        "requests": 30,
+        "window": "1m"
+      }
+    }
+  },
+  "monitoring": {
+    "healthCheckInterval": "5m",
+    "retryAttempts": 3,
+    "timeoutDuration": "10s",
+    "alertingEnabled": true,
+    "metricsCollection": {
+      "enabled": true,
+      "metrics": ["response_time", "success_rate", "error_rate", "usage_count"],
+      "retention": "30d"
+    }
+  },
+  "deployment": {
+    "environment": "production",
+    "scalingEnabled": true,
+    "loadBalancing": false,
+    "backup": {
+      "enabled": true,
+      "frequency": "daily",
+      "retention": "7d"
+    }
+  },
+  "security": {
+    "encryptionEnabled": true,
+    "auditLogging": true,
+    "rateLimitingEnabled": true,
+    "ipWhitelisting": false,
+    "corsEnabled": true,
+    "allowedOrigins": ["http://localhost:3000", "http://localhost:8080"]
+  }
+}

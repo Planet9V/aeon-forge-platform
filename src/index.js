@@ -80,11 +80,11 @@ class SuperClaudeIntegration {
             // Database initialization
             await this.initializeDatabase();
             
-            // Core system components
+            // Core system components (MCP before Agent Manager for enhanced capabilities)
             await this.initializeSwarm();
+            await this.initializeMCPIntegration();
             await this.initializeAgents();
             await this.initializeNeuralNetworks();
-            await this.initializeMCPIntegration();
             await this.initializePerformanceMonitoring();
             
             // Web server setup
@@ -168,12 +168,20 @@ class SuperClaudeIntegration {
     }
 
     async initializeAgents() {
-        logger.info('🤖 Initializing agent management...');
-        this.agentManager = new AgentManager(this.database, this.swarmCoordinator);
+        logger.info('🤖 Initializing enhanced agent management...');
+        // Pass MCP integration to agent manager for enhanced capabilities
+        this.agentManager = new AgentManager(this.database, this.swarmCoordinator, this.mcpIntegration);
         await this.agentManager.initialize();
         
-        // Spawn core agents
+        // Spawn core agents with enhanced capabilities
         await this.spawnCoreAgents();
+        
+        // Log MCP-enhanced agent status
+        const mcpEnhanced = await this.agentManager.getMcpEnhancedCapabilities();
+        if (mcpEnhanced.totalEnhanced > 0) {
+            logger.info(`⚡ ${mcpEnhanced.totalEnhanced} agents enhanced with MCP capabilities`);
+        }
+        
         this.systemHealth.components.agents = 'operational';
     }
 
@@ -204,15 +212,23 @@ class SuperClaudeIntegration {
     }
 
     async initializeMCPIntegration() {
-        logger.info('🔗 Initializing MCP integration...');
+        logger.info('🔗 Initializing enhanced MCP integration...');
         this.mcpIntegration = new MCPIntegration(this.database);
-        await this.mcpIntegration.initialize([
-            'ruv-swarm',
-            'perplexity',
-            'context7',
-            'sequential-thinking', 
-            'playwright'
-        ]);
+        
+        // Initialize with expanded MCP service detection
+        await this.mcpIntegration.initialize();
+        
+        // Log integration status
+        const mcpStatus = await this.mcpIntegration.getStatus();
+        logger.info(`🔗 MCP Integration Status: ${mcpStatus.activeServers}/${mcpStatus.totalServers} servers active`);
+        
+        if (mcpStatus.pendingServers.length > 0) {
+            const pendingHigh = mcpStatus.pendingServers.filter(s => s.priority === 'high');
+            if (pendingHigh.length > 0) {
+                logger.info(`⏳ High-priority MCP services pending: ${pendingHigh.map(s => s.displayName).join(', ')}`);
+            }
+        }
+        
         this.systemHealth.components.mcp = 'operational';
     }
 

@@ -6,9 +6,10 @@
 const { v4: uuidv4 } = require('uuid');
 
 class AgentManager {
-    constructor(database, swarmCoordinator) {
+    constructor(database, swarmCoordinator, mcpIntegration = null) {
         this.database = database;
         this.swarmCoordinator = swarmCoordinator;
+        this.mcpIntegration = mcpIntegration;
         this.agents = new Map();
         this.agentTypes = this.getAgentTypes();
         this.isInitialized = false;
@@ -54,11 +55,21 @@ class AgentManager {
             researcher: {
                 description: 'Information gathering and analysis specialist',
                 capabilities: ['research', 'analysis', 'documentation', 'fact-checking'],
+                mcpCapabilities: {
+                    'markitdown': ['document-conversion', 'pdf-processing', 'audio-transcription'],
+                    'firecrawl': ['web-scraping', 'data-extraction', 'crawling'],
+                    'deepwiki': ['repository-queries', 'code-search']
+                },
                 defaultConfig: { sources: 'multiple', depthLevel: 'comprehensive' }
             },
             'deep-researcher': {
                 description: 'Advanced research with Perplexity integration',
                 capabilities: ['deep-research', 'perplexity-integration', 'multi-source-analysis'],
+                mcpCapabilities: {
+                    'perplexity': ['deep-research', 'multi-source-analysis', 'fact-checking'],
+                    'firecrawl': ['advanced-web-scraping', 'structured-data-extraction'],
+                    'markitdown': ['research-document-conversion']
+                },
                 defaultConfig: { mcpServers: ['perplexity'], searchDepth: 'maximum' }
             },
 
@@ -76,6 +87,10 @@ class AgentManager {
             'code-analyzer': {
                 description: 'Advanced code quality analysis and improvements',
                 capabilities: ['static-analysis', 'complexity-analysis', 'refactoring-suggestions'],
+                mcpCapabilities: {
+                    'codacity': ['sast-analysis', 'code-quality-scanning', 'technical-debt-analysis'],
+                    'imagesorcery': ['visual-code-analysis', 'diagram-generation']
+                },
                 defaultConfig: { analysisDepth: 'comprehensive', metrics: ['complexity', 'maintainability'] }
             },
 
@@ -93,6 +108,10 @@ class AgentManager {
             'ml-developer': {
                 description: 'Machine learning model development and deployment',
                 capabilities: ['machine-learning', 'neural-networks', 'model-training', 'deployment'],
+                mcpCapabilities: {
+                    'huggingface': ['model-access', 'dataset-integration', 'model-training', 'spaces-integration'],
+                    'imagesorcery': ['computer-vision', 'image-preprocessing', 'visual-ml-pipelines']
+                },
                 defaultConfig: { frameworks: ['tensorflow', 'pytorch'], deployment: ['cloud', 'edge'] }
             },
 
@@ -105,7 +124,11 @@ class AgentManager {
             'security-manager': {
                 description: 'Security analysis and threat detection',
                 capabilities: ['security-analysis', 'vulnerability-scanning', 'threat-modeling'],
-                defaultConfig: { scanTypes: ['static', 'dynamic'], compliance: ['owasp', 'nist'] }
+                mcpCapabilities: {
+                    'codacity': ['sast-analysis', 'secrets-detection', 'dependency-scanning', 'iac-security'],
+                    'imagesorcery': ['security-diagram-analysis', 'visual-threat-modeling']
+                },
+                defaultConfig: { scanTypes: ['static', 'dynamic', 'sast'], compliance: ['owasp', 'nist'] }
             },
             'performance-benchmarker': {
                 description: 'Performance benchmarking and testing',
@@ -176,10 +199,15 @@ class AgentManager {
         const agentId = name || `${type}-${uuidv4().slice(0, 8)}`;
         const agentTypeInfo = this.agentTypes[type];
         
+        // Enhance capabilities with available MCP services
+        const enhancedCapabilities = this.getEnhancedCapabilities(type, capabilities || agentTypeInfo.capabilities);
+        
         const agentData = {
             id: agentId,
             type,
-            capabilities: capabilities || agentTypeInfo.capabilities,
+            capabilities: enhancedCapabilities.base,
+            mcpCapabilities: enhancedCapabilities.mcp,
+            availableMcpServices: enhancedCapabilities.availableServices,
             config: { ...agentTypeInfo.defaultConfig, ...config },
             status: 'active',
             created_at: new Date().toISOString(),
@@ -200,10 +228,19 @@ class AgentManager {
             await this.swarmCoordinator.registerAgent(agentData);
         }
 
-        console.log(`🤖 Spawned ${type} agent: ${agentId}`);
+        // Log enhanced capabilities
+        if (enhancedCapabilities.availableServices.length > 0) {
+            console.log(`🤖 Spawned ${type} agent: ${agentId} (Enhanced with MCP: ${enhancedCapabilities.availableServices.join(', ')})`);
+        } else {
+            console.log(`🤖 Spawned ${type} agent: ${agentId}`);
+        }
         
         // Record performance metric
-        await this.database.recordMetric('agent', agentId, 'spawn_time', Date.now(), { type, capabilities });
+        await this.database.recordMetric('agent', agentId, 'spawn_time', Date.now(), { 
+            type, 
+            capabilities: enhancedCapabilities.base, 
+            mcpServices: enhancedCapabilities.availableServices 
+        });
         
         return agentData;
     }
@@ -214,13 +251,21 @@ class AgentManager {
             lastActive: new Date(),
             currentTask: null,
             
-            async executeTask(task) {
+            async executeTask(task, mcpIntegration = null) {
                 const startTime = Date.now();
                 this.currentTask = task;
                 
                 try {
-                    // Simulate task execution based on agent type
-                    const result = await this.simulateTaskExecution(task);
+                    // Determine if MCP-enhanced execution is possible
+                    const canUseMcp = this.canUseMcpServices(task, mcpIntegration);
+                    let result;
+                    
+                    if (canUseMcp.possible) {
+                        console.log(`⚡ ${this.type} using MCP services: ${canUseMcp.services.join(', ')}`);
+                        result = await this.simulateEnhancedTaskExecution(task, canUseMcp.services, mcpIntegration);
+                    } else {
+                        result = await this.simulateTaskExecution(task);
+                    }
                     
                     // Update success metrics
                     this.total_tasks++;
@@ -229,6 +274,10 @@ class AgentManager {
                     // Record performance
                     await this.database.recordMetric('agent', this.id, 'task_execution_time', executionTime);
                     await this.database.recordMetric('agent', this.id, 'task_success', 1);
+                    
+                    if (canUseMcp.possible) {
+                        await this.database.recordMetric('agent', this.id, 'mcp_usage', 1, { services: canUseMcp.services });
+                    }
                     
                     this.currentTask = null;
                     this.lastActive = new Date();
@@ -240,6 +289,85 @@ class AgentManager {
                     this.currentTask = null;
                     throw error;
                 }
+            },
+            
+            canUseMcpServices(task, mcpIntegration) {
+                if (!mcpIntegration || !this.availableMcpServices || this.availableMcpServices.length === 0) {
+                    return { possible: false, services: [] };
+                }
+                
+                const availableServices = this.availableMcpServices.filter(service => 
+                    mcpIntegration.isServerAvailable(service)
+                );
+                
+                // Task-specific MCP service selection logic
+                const relevantServices = availableServices.filter(service => {
+                    const serviceCapabilities = mcpIntegration.getServerCapabilities(service);
+                    return this.isServiceRelevantForTask(task, service, serviceCapabilities);
+                });
+                
+                return {
+                    possible: relevantServices.length > 0,
+                    services: relevantServices
+                };
+            },
+            
+            isServiceRelevantForTask(task, serviceName, capabilities) {
+                // Simple task-service relevance matching
+                const taskDescription = (task.description || '').toLowerCase();
+                const taskType = (task.type || '').toLowerCase();
+                
+                const relevanceMap = {
+                    'codacity': ['security', 'analysis', 'scan', 'vulnerability', 'quality'],
+                    'markitdown': ['document', 'convert', 'pdf', 'markdown', 'transcribe'],
+                    'imagesorcery': ['image', 'vision', 'ocr', 'visual', 'diagram'],
+                    'huggingface': ['ml', 'model', 'training', 'dataset', 'machine learning'],
+                    'firecrawl': ['web', 'scrape', 'crawl', 'extract', 'website'],
+                    'perplexity': ['research', 'analyze', 'investigate', 'fact-check'],
+                    'deepwiki': ['repository', 'code search', 'github'],
+                    'notion': ['document', 'collaborate', 'organize']
+                };
+                
+                const keywords = relevanceMap[serviceName] || [];
+                return keywords.some(keyword => 
+                    taskDescription.includes(keyword) || taskType.includes(keyword)
+                );
+            },
+            
+            async simulateEnhancedTaskExecution(task, mcpServices, mcpIntegration) {
+                const executionTime = this.getExecutionTimeForType(this.type, task);
+                
+                // Simulate enhanced processing with MCP services
+                const mcpResults = [];
+                for (const serviceName of mcpServices) {
+                    try {
+                        const mcpResult = await mcpIntegration.callMCPService(
+                            serviceName, 
+                            'process_task', 
+                            { task, agentType: this.type }
+                        );
+                        mcpResults.push({
+                            service: serviceName,
+                            result: mcpResult
+                        });
+                    } catch (error) {
+                        console.warn(`⚠️ MCP service ${serviceName} failed:`, error.message);
+                        // Continue with other services
+                    }
+                }
+                
+                // Simulate processing delay (slightly longer due to enhanced processing)
+                await new Promise(resolve => setTimeout(resolve, executionTime * 1.2));
+                
+                return {
+                    success: true,
+                    result: `Enhanced ${this.type} agent completed task: ${task.description}`,
+                    mcpEnhancements: mcpResults,
+                    executionTime: executionTime * 1.2,
+                    agentId: this.id,
+                    servicesUsed: mcpServices,
+                    timestamp: new Date().toISOString()
+                };
             },
 
             async simulateTaskExecution(task) {
@@ -283,6 +411,9 @@ class AgentManager {
                     status: this.currentTask ? 'busy' : 'available',
                     currentTask: this.currentTask?.id || null,
                     lastActive: this.lastActive,
+                    capabilities: this.capabilities,
+                    mcpCapabilities: this.mcpCapabilities || {},
+                    availableMcpServices: this.availableMcpServices || [],
                     performance: {
                         totalTasks: this.total_tasks,
                         successRate: this.success_rate,
@@ -351,6 +482,57 @@ class AgentManager {
 
     async getPerformanceMetrics(agentId) {
         return await this.database.getMetrics('agent', agentId, 50);
+    }
+
+    getEnhancedCapabilities(agentType, baseCapabilities) {
+        const agentTypeInfo = this.agentTypes[agentType];
+        const mcpCapabilities = agentTypeInfo?.mcpCapabilities || {};
+        const availableServices = [];
+        const enhancedMcpCapabilities = {};
+        
+        if (this.mcpIntegration) {
+            // Check which MCP services are available for this agent type
+            for (const [serviceName, capabilities] of Object.entries(mcpCapabilities)) {
+                if (this.mcpIntegration.isServerAvailable(serviceName)) {
+                    availableServices.push(serviceName);
+                    enhancedMcpCapabilities[serviceName] = capabilities;
+                }
+            }
+        }
+        
+        return {
+            base: baseCapabilities,
+            mcp: enhancedMcpCapabilities,
+            availableServices
+        };
+    }
+    
+    async getMcpEnhancedCapabilities() {
+        if (!this.mcpIntegration) {
+            return { totalEnhanced: 0, enhancedAgents: [] };
+        }
+        
+        const enhancedAgents = [];
+        let totalEnhanced = 0;
+        
+        for (const [agentId, agent] of this.agents) {
+            if (agent.availableMcpServices && agent.availableMcpServices.length > 0) {
+                totalEnhanced++;
+                enhancedAgents.push({
+                    id: agentId,
+                    type: agent.type,
+                    mcpServices: agent.availableMcpServices,
+                    enhancedCapabilities: agent.mcpCapabilities
+                });
+            }
+        }
+        
+        return {
+            totalEnhanced,
+            enhancedAgents,
+            availableMcpServices: this.mcpIntegration.getAvailableServers(),
+            pendingMcpServices: this.mcpIntegration.getPendingServers()
+        };
     }
 
     async isHealthy() {
