@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Spawning Guide - SuperClaude/Claude-Flow</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .nav-breadcrumb {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .nav-breadcrumb a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        .code-example {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Consolas', monospace;
+            margin: 1rem 0;
+            position: relative;
+        }
+        .copy-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: #4a5568;
+            color: white;
+            border: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .example-section {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        .example-section h4 {
+            margin: 0 0 1rem 0;
+            color: #495057;
+            border-bottom: 2px solid #28a745;
+            padding-bottom: 0.5rem;
+        }
+        .info-box {
+            background: #cff4fc;
+            border-left: 4px solid #0dcaf0;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+        .nav-footer {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-footer a {
+            color: #3498db;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border: 1px solid #3498db;
+            border-radius: 4px;
+        }
+        h1 { color: #2c3e50; }
+        h2 { color: #34495e; border-bottom: 2px solid #3498db; padding-bottom: 0.5rem; }
+        h3 { color: #495057; }
+        .agent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .agent-option {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 4px;
+            padding: 0.5rem;
+            text-align: center;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-breadcrumb">
+        🏠 <a href="../index.html">Documentation Home</a> / 
+        🏗️ <a href="#architecture">Architecture & Design</a> / 
+        🚀 Agent Spawning Guide
+    </div>
+
+    <div class="content">
+        <h1>🚀 Agent Spawning Guide</h1>
+        <p><strong>Create and manage specialized AI agents for your projects</strong></p>
+
+        <div class="info-box">
+            <strong>🎯 Agent Success Metrics:</strong> 84.8% problem-solving rate, 2.8-4.4x speed improvement, intelligent specialization across 64 agent types.
+        </div>
+
+        <h2>🔧 Basic Agent Creation</h2>
+
+        <div class="example-section">
+            <h4>🏁 Quick Start - Single Agent</h4>
+            <div class="code-example">
+                <button class="copy-button" onclick="copyCode(this)">Copy</button>
+# Spawn a basic coder agent
+npx claude-flow agent spawn coder --capabilities "javascript,react,testing"
+
+# Spawn with specific task
+npx claude-flow agent spawn reviewer --task "review API endpoints"
+
+# Spawn with custom configuration
+npx claude-flow agent spawn architect --config '{"focus": "microservices"}'
+            </div>
+        </div>
+
+        <h2>🎯 Agent Types</h2>
+
+        <div class="agent-grid">
+            <div class="agent-option">🔨 coder</div>
+            <div class="agent-option">👁️ reviewer</div>
+            <div class="agent-option">🧪 tester</div>
+            <div class="agent-option">📋 planner</div>
+            <div class="agent-option">🔍 researcher</div>
+            <div class="agent-option">🎓 deep-researcher</div>
+            <div class="agent-option">🏗️ architect</div>
+            <div class="agent-option">🖥️ backend-dev</div>
+            <div class="agent-option">📱 mobile-dev</div>
+            <div class="agent-option">🤖 ml-developer</div>
+            <div class="agent-option">⚡ perf-analyzer</div>
+            <div class="agent-option">🛡️ security-manager</div>
+        </div>
+
+        <h2>👥 Multi-Agent Coordination</h2>
+
+        <div class="example-section">
+            <h4>🎪 Development Team Setup</h4>
+            <div class="code-example">
+                <button class="copy-button" onclick="copyCode(this)">Copy</button>
+# Initialize swarm with mesh topology
+npx claude-flow swarm init --topology mesh --max-agents 8
+
+# Spawn coordinated development team
+npx claude-flow agent spawn coder --capabilities "fullstack,typescript"
+npx claude-flow agent spawn reviewer --capabilities "security,performance"
+npx claude-flow agent spawn tester --capabilities "e2e,unit,integration"
+npx claude-flow agent spawn architect --capabilities "system-design,scalability"
+
+# Assign team to complex task
+npx claude-flow task create "build user authentication system" \
+  --agents coder,reviewer,tester,architect \
+  --priority high
+            </div>
+        </div>
+
+        <div class="example-section">
+            <h4>🔍 Research & Analysis Team</h4>
+            <div class="code-example">
+                <button class="copy-button" onclick="copyCode(this)">Copy</button>
+# Spawn specialized research team
+npx claude-flow agent spawn deep-researcher --capabilities "market-analysis,tech-trends"
+npx claude-flow agent spawn researcher --capabilities "competitor-analysis"
+npx claude-flow agent spawn code-analyzer --capabilities "performance,security"
+
+# Coordinate research task
+npx claude-flow task orchestrate "analyze new framework adoption" \
+  --strategy parallel \
+  --agents deep-researcher,researcher,code-analyzer
+            </div>
+        </div>
+
+        <h2>⚙️ Advanced Configuration</h2>
+
+        <div class="example-section">
+            <h4>🎛️ Custom Agent Capabilities</h4>
+            <div class="code-example">
+                <button class="copy-button" onclick="copyCode(this)">Copy</button>
+# Create specialized agent with custom capabilities
+npx claude-flow agent spawn coder \
+  --name "frontend-specialist" \
+  --capabilities '["react", "typescript", "tailwind", "accessibility"]' \
+  --config '{
+    "framework": "react",
+    "testing": "jest",
+    "linting": "eslint",
+    "focus": "user-experience"
+  }'
+
+# High-performance agent for large codebases
+npx claude-flow agent spawn code-analyzer \
+  --name "enterprise-analyzer" \
+  --capabilities '["large-scale", "performance", "security"]' \
+  --config '{
+    "concurrent_analysis": true,
+    "memory_limit": "2GB",
+    "cache_enabled": true
+  }'
+            </div>
+        </div>
+
+        <div class="example-section">
+            <h4>🔄 Dynamic Agent Management</h4>
+            <div class="code-example">
+                <button class="copy-button" onclick="copyCode(this)">Copy</button>
+# List active agents
+npx claude-flow agent list --status active
+
+# Monitor agent performance
+npx claude-flow agent metrics --agent-id coder-001
+
+# Scale agents based on workload
+npx claude-flow swarm scale --target-agents 12
+
+# Restart underperforming agents
+npx claude-flow agent restart --performance-threshold 0.7
+            </div>
+        </div>
+
+        <h2>🎯 Specialized Workflows</h2>
+
+        <div class="example-section">
+            <h4>🚀 GitHub Integration Workflow</h4>
+            <div class="code-example">
+                <button class="copy-button" onclick="copyCode(this)">Copy</button>
+# Spawn GitHub-focused agents
+npx claude-flow agent spawn github-modes --capabilities "pr-management,issue-triage"
+npx claude-flow agent spawn pr-manager --capabilities "code-review,merge-coordination"
+npx claude-flow agent spawn code-review-swarm --capabilities "static-analysis,security"
+
+# Create automated PR workflow
+npx claude-flow workflow create "automated-pr-review" \
+  --trigger "pull_request" \
+  --agents pr-manager,code-review-swarm \
+  --actions "analyze,review,approve"
+            </div>
+        </div>
+
+        <div class="example-section">
+            <h4>🧪 Testing & Quality Assurance</h4>
+            <div class="code-example">
+                <button class="copy-button" onclick="copyCode(this)">Copy</button>
+# Comprehensive testing team
+npx claude-flow agent spawn tester --capabilities "unit,integration,e2e"
+npx claude-flow agent spawn performance-benchmarker --capabilities "load-testing,metrics"
+npx claude-flow agent spawn production-validator --capabilities "deployment,validation"
+
+# Quality assurance workflow
+npx claude-flow task create "comprehensive-qa-pipeline" \
+  --agents tester,performance-benchmarker,production-validator \
+  --sequence "unit-tests,integration-tests,performance-tests,validation"
+            </div>
+        </div>
+
+        <h2>📊 Agent Monitoring</h2>
+
+        <div class="example-section">
+            <h4>📈 Performance Tracking</h4>
+            <div class="code-example">
+                <button class="copy-button" onclick="copyCode(this)">Copy</button>
+# Real-time agent monitoring
+npx claude-flow monitor agents --interval 5s
+
+# Performance analytics
+npx claude-flow analytics agents --timeframe 24h --metrics performance,efficiency
+
+# Agent health check
+npx claude-flow health check --agents --detailed
+            </div>
+            <p><strong>Expected Metrics:</strong></p>
+            <ul>
+                <li>Response Time: < 2s average</li>
+                <li>Success Rate: > 95%</li>
+                <li>Memory Usage: < 100MB per agent</li>
+                <li>CPU Usage: < 30% average</li>
+            </ul>
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ Best Practices:</strong>
+            <ul>
+                <li>Start with 3-6 agents and scale based on workload</li>
+                <li>Monitor resource usage and performance regularly</li>
+                <li>Use specialized agents for domain-specific tasks</li>
+                <li>Implement proper error handling and recovery</li>
+                <li>Regularly backup agent configurations and state</li>
+            </ul>
+        </div>
+
+        <h2>🔗 Integration Examples</h2>
+
+        <p>For more advanced examples, see:</p>
+        <ul>
+            <li>🏗️ <a href="system-architecture.html">System Architecture</a> - Understanding agent relationships</li>
+            <li>📊 <a href="performance-monitoring.html">Performance Monitoring</a> - Tracking agent metrics</li>
+            <li>🔧 <a href="troubleshooting.html">Troubleshooting</a> - Solving agent issues</li>
+            <li>🐙 <a href="github-integration.html">GitHub Integration</a> - Repository automation</li>
+        </ul>
+    </div>
+
+    <div class="nav-footer">
+        <a href="agent-hierarchy.html">← Previous: Agent Hierarchy</a>
+        <a href="performance-monitoring.html">Next: Performance Monitoring →</a>
+    </div>
+
+    <script>
+        function copyCode(button) {
+            const codeBlock = button.nextElementSibling;
+            const code = codeBlock.textContent;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                button.textContent = 'Copied!';
+                setTimeout(() => {
+                    button.textContent = 'Copy';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1396 @@
+openapi: 3.0.3
+info:
+  title: SuperClaude/Claude-Flow Integration Platform API
+  description: |
+    Comprehensive API documentation for the SuperClaude/Claude-Flow integration platform.
+    This platform combines AI-powered development workflows, multi-agent orchestration,
+    neural network processing, and enterprise-grade performance monitoring.
+    
+    ## Key Features
+    - 15 MCP Server Integration APIs with ruv-swarm tools
+    - Multi-agent coordination with 6+ specialized agents
+    - Neural network integration with SIMD processing
+    - SQLite database with 12 tables for persistent storage
+    - Enterprise performance monitoring and analytics
+    - Real-time communication protocols
+    
+    ## Architecture Overview
+    - **SuperClaude Framework**: Intelligent command routing and persona system
+    - **Claude-Flow**: Multi-agent orchestration and neural processing
+    - **MCP Servers**: Context7, Perplexity, Sequential, Playwright integrations
+    - **Database Layer**: SQLite with real-time audit logging
+    - **Performance Layer**: WASM SIMD acceleration and monitoring
+    
+  version: 2.0.0
+  contact:
+    name: SuperClaude Support
+    url: https://github.com/ruvnet/claude-flow
+    email: support@supercloud.ai
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:8080/api/v2
+    description: Development server
+  - url: https://api.supercloud.ai/v2
+    description: Production server
+  - url: http://localhost:3000/api/v2
+    description: Local development server
+
+security:
+  - ApiKeyAuth: []
+  - OAuth2: [read, write, admin]
+  - BearerAuth: []
+
+tags:
+  - name: MCP Integration
+    description: Model Context Protocol server integration endpoints
+  - name: Agent Management
+    description: Multi-agent coordination and lifecycle management
+  - name: Neural Networks
+    description: Neural network training and inference APIs
+  - name: Database Operations
+    description: SQLite database operations and schema management
+  - name: Performance Monitoring
+    description: System performance and analytics APIs
+  - name: Configuration
+    description: System configuration and settings management
+  - name: SuperClaude Commands
+    description: SuperClaude framework command interface
+  - name: Communication Protocols
+    description: Agent communication and coordination protocols
+
+paths:
+  # MCP Server Integration APIs
+  /mcp/swarm/init:
+    post:
+      tags: [MCP Integration]
+      summary: Initialize swarm with topology
+      description: |
+        Initialize a new multi-agent swarm with specified topology configuration.
+        Supports mesh, hierarchical, ring, and star topologies with adaptive strategy.
+      operationId: initializeSwarm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SwarmInitRequest'
+            examples:
+              meshTopology:
+                summary: Initialize mesh topology
+                value:
+                  topology: "mesh"
+                  maxAgents: 6
+                  strategy: "balanced"
+              hierarchicalTopology:
+                summary: Initialize hierarchical topology
+                value:
+                  topology: "hierarchical"
+                  maxAgents: 8
+                  strategy: "specialized"
+      responses:
+        '201':
+          description: Swarm initialized successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SwarmResponse'
+              example:
+                swarmId: "swarm_mesh_20250823_164327"
+                topology: "mesh"
+                maxAgents: 6
+                activeAgents: 0
+                strategy: "balanced"
+                status: "initialized"
+                createdAt: "2025-08-23T16:43:27.000Z"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Swarm already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /mcp/swarm/status:
+    get:
+      tags: [MCP Integration]
+      summary: Get swarm status and agent information
+      description: Retrieve current status of active swarms and their agents
+      operationId: getSwarmStatus
+      parameters:
+        - name: swarmId
+          in: query
+          description: Specific swarm ID to query
+          schema:
+            type: string
+        - name: verbose
+          in: query
+          description: Include detailed agent information
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Swarm status retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SwarmStatusResponse'
+              example:
+                swarms:
+                  - swarmId: "swarm_mesh_20250823_164327"
+                    topology: "mesh"
+                    activeAgents: 3
+                    maxAgents: 6
+                    status: "operational"
+                    uptime: 1800
+                    performance:
+                      avgResponseTime: 245
+                      completedTasks: 127
+                      errorRate: 0.02
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /mcp/agent/spawn:
+    post:
+      tags: [Agent Management]
+      summary: Spawn a new agent in the swarm
+      description: |
+        Create a new specialized agent with specific capabilities.
+        Supports coordinator, analyst, optimizer, researcher, coder, and tester types.
+      operationId: spawnAgent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentSpawnRequest'
+            examples:
+              researcher:
+                summary: Spawn research agent
+                value:
+                  type: "researcher"
+                  name: "deep-researcher-01"
+                  capabilities: ["web-search", "analysis", "documentation"]
+              coder:
+                summary: Spawn coding agent
+                value:
+                  type: "coder"
+                  name: "full-stack-dev"
+                  capabilities: ["javascript", "python", "react", "api-design"]
+      responses:
+        '201':
+          description: Agent spawned successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentResponse'
+              example:
+                agentId: "agent_researcher_20250823_164512"
+                type: "researcher"
+                name: "deep-researcher-01"
+                capabilities: ["web-search", "analysis", "documentation"]
+                status: "initializing"
+                swarmId: "swarm_mesh_20250823_164327"
+                createdAt: "2025-08-23T16:45:12.000Z"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          description: Maximum agents limit reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /mcp/task/orchestrate:
+    post:
+      tags: [Agent Management]
+      summary: Orchestrate a complex task across the swarm
+      description: |
+        Distribute and coordinate complex tasks across multiple agents with
+        parallel, sequential, or adaptive execution strategies.
+      operationId: orchestrateTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskOrchestrateRequest'
+            examples:
+              parallelAnalysis:
+                summary: Parallel code analysis
+                value:
+                  task: "Analyze codebase for security vulnerabilities and performance issues"
+                  strategy: "parallel"
+                  priority: "high"
+                  maxAgents: 4
+              sequentialImplementation:
+                summary: Sequential feature implementation
+                value:
+                  task: "Implement user authentication system with OAuth2"
+                  strategy: "sequential"
+                  priority: "critical"
+                  maxAgents: 2
+      responses:
+        '202':
+          description: Task accepted and orchestration started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+              example:
+                taskId: "task_orchestrate_20250823_164723"
+                status: "accepted"
+                strategy: "parallel"
+                assignedAgents: 4
+                estimatedDuration: 1800
+                priority: "high"
+                createdAt: "2025-08-23T16:47:23.000Z"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '503':
+          description: No agents available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /mcp/neural/status:
+    get:
+      tags: [Neural Networks]
+      summary: Get neural network status and performance metrics
+      description: Retrieve status of neural models and training processes
+      operationId: getNeuralStatus
+      parameters:
+        - name: modelId
+          in: query
+          description: Specific model ID to query
+          schema:
+            type: string
+        - name: includeMetrics
+          in: query
+          description: Include performance metrics
+          schema:
+            type: boolean
+            default: true
+      responses:
+        '200':
+          description: Neural status retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NeuralStatusResponse'
+              example:
+                models:
+                  - modelId: "coordination_model_v2.3"
+                    status: "training"
+                    accuracy: 0.94
+                    loss: 0.023
+                    trainingProgress: 0.67
+                    simdAcceleration: true
+                  - modelId: "optimization_model_v1.8"
+                    status: "ready"
+                    accuracy: 0.91
+                    inferenceTime: 12
+                    simdAcceleration: true
+
+  /mcp/neural/train:
+    post:
+      tags: [Neural Networks]
+      summary: Train neural patterns with WASM SIMD acceleration
+      description: |
+        Start training neural network models with specified patterns and data.
+        Utilizes WASM SIMD acceleration for enhanced performance.
+      operationId: trainNeuralNetwork
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NeuralTrainRequest'
+            examples:
+              coordinationTraining:
+                summary: Train coordination patterns
+                value:
+                  patternType: "coordination"
+                  trainingData: "agent_coordination_dataset_v2.json"
+                  epochs: 50
+                  learningRate: 0.001
+              optimizationTraining:
+                summary: Train optimization patterns
+                value:
+                  patternType: "optimization"
+                  trainingData: "performance_optimization_dataset.json"
+                  epochs: 75
+                  learningRate: 0.0005
+      responses:
+        '202':
+          description: Training started successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingResponse'
+              example:
+                trainingId: "training_coord_20250823_165034"
+                modelId: "coordination_model_v2.4"
+                patternType: "coordination"
+                estimatedDuration: 3600
+                simdEnabled: true
+                status: "started"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '503':
+          description: Training resources unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # Database Operations
+  /database/memory:
+    get:
+      tags: [Database Operations]
+      summary: Retrieve memory entries from SQLite database
+      description: Query persistent memory storage with filtering and pagination
+      operationId: getMemoryEntries
+      parameters:
+        - name: namespace
+          in: query
+          description: Filter by namespace
+          schema:
+            type: string
+            default: "default"
+        - name: key
+          in: query
+          description: Specific key to retrieve
+          schema:
+            type: string
+        - name: limit
+          in: query
+          description: Maximum number of entries to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+        - name: offset
+          in: query
+          description: Number of entries to skip
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: includeTTL
+          in: query
+          description: Include TTL and expiration information
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Memory entries retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemoryEntriesResponse'
+              example:
+                entries:
+                  - id: 1
+                    key: "agent_coordination_state"
+                    value: "{\"activeAgents\": 3, \"lastSync\": \"2025-08-23T16:45:00Z\"}"
+                    namespace: "swarm"
+                    createdAt: 1692800700
+                    updatedAt: 1692800700
+                    accessCount: 15
+                  - id: 2
+                    key: "performance_metrics"
+                    value: "{\"avgResponseTime\": 245, \"completedTasks\": 127}"
+                    namespace: "monitoring"
+                    createdAt: 1692800800
+                    updatedAt: 1692800850
+                    accessCount: 8
+                total: 2
+                hasMore: false
+
+    post:
+      tags: [Database Operations]
+      summary: Store memory entry in SQLite database
+      description: Store persistent memory with optional TTL and metadata
+      operationId: storeMemoryEntry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemoryStoreRequest'
+            examples:
+              simpleStore:
+                summary: Store simple memory entry
+                value:
+                  key: "user_preferences"
+                  value: "{\"theme\": \"dark\", \"language\": \"en\"}"
+                  namespace: "user"
+              temporaryStore:
+                summary: Store with TTL
+                value:
+                  key: "session_token"
+                  value: "eyJhbGciOiJIUzI1NiIs..."
+                  namespace: "auth"
+                  ttl: 3600
+                  metadata: "{\"userId\": \"user123\", \"role\": \"admin\"}"
+      responses:
+        '201':
+          description: Memory entry stored successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemoryStoreResponse'
+              example:
+                id: 15
+                key: "user_preferences"
+                namespace: "user"
+                stored: true
+                expiresAt: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Key already exists in namespace
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # Performance Monitoring
+  /monitoring/metrics:
+    get:
+      tags: [Performance Monitoring]
+      summary: Get comprehensive system performance metrics
+      description: |
+        Retrieve real-time system performance metrics including CPU, memory,
+        agent performance, task completion rates, and neural network statistics.
+      operationId: getSystemMetrics
+      parameters:
+        - name: timeRange
+          in: query
+          description: Time range for metrics (1h, 24h, 7d)
+          schema:
+            type: string
+            enum: [1h, 24h, 7d]
+            default: 24h
+        - name: category
+          in: query
+          description: Metrics category filter
+          schema:
+            type: string
+            enum: [all, system, performance, efficiency, neural]
+            default: all
+        - name: aggregation
+          in: query
+          description: Aggregation method
+          schema:
+            type: string
+            enum: [raw, avg, min, max]
+            default: avg
+      responses:
+        '200':
+          description: System metrics retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMetricsResponse'
+              example:
+                system:
+                  memoryTotal: 10985226240
+                  memoryUsed: 8958832640
+                  memoryUsagePercent: 81.55
+                  cpuCount: 16
+                  cpuLoad: 0.253
+                  uptime: 13622
+                performance:
+                  avgResponseTime: 245
+                  completedTasks: 1547
+                  errorRate: 0.018
+                  throughputPerHour: 892
+                neural:
+                  activeModels: 7
+                  trainingProgress: 0.73
+                  simdUtilization: 0.89
+                  inferenceCount: 2341
+                timestamp: "2025-08-23T16:52:15.000Z"
+
+  /monitoring/bottlenecks:
+    get:
+      tags: [Performance Monitoring]
+      summary: Analyze system bottlenecks and performance issues
+      description: Identify performance bottlenecks and optimization opportunities
+      operationId: analyzeBottlenecks
+      parameters:
+        - name: component
+          in: query
+          description: Specific component to analyze
+          schema:
+            type: string
+            enum: [all, agents, neural, database, memory, cpu]
+        - name: threshold
+          in: query
+          description: Performance threshold for bottleneck detection
+          schema:
+            type: number
+            minimum: 0
+            maximum: 1
+            default: 0.8
+      responses:
+        '200':
+          description: Bottleneck analysis completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BottleneckAnalysisResponse'
+              example:
+                bottlenecks:
+                  - component: "memory"
+                    severity: "high"
+                    utilization: 0.91
+                    impact: "Agent spawning delays"
+                    recommendation: "Increase memory allocation or optimize agent memory usage"
+                  - component: "neural"
+                    severity: "medium"
+                    utilization: 0.73
+                    impact: "Training queue backlog"
+                    recommendation: "Scale neural processing workers"
+                overallScore: 0.72
+                criticalIssues: 1
+                recommendations: 5
+
+  # SuperClaude Commands
+  /commands/analyze:
+    post:
+      tags: [SuperClaude Commands]
+      summary: Execute SuperClaude analyze command
+      description: |
+        Perform comprehensive multi-dimensional analysis using SuperClaude framework
+        with intelligent persona activation and MCP server coordination.
+      operationId: executeAnalyzeCommand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuperClaudeCommandRequest'
+            examples:
+              codebaseAnalysis:
+                summary: Analyze entire codebase
+                value:
+                  target: "/home/jim/1_Fresh_Start_v4/src"
+                  flags: ["--think-hard", "--focus security", "--delegate auto"]
+                  context: "security audit and performance review"
+              architectureReview:
+                summary: Architecture analysis
+                value:
+                  target: "system"
+                  flags: ["--persona-architect", "--ultrathink", "--c7"]
+                  context: "system architecture review for scalability"
+      responses:
+        '200':
+          description: Analysis completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandResponse'
+              example:
+                commandId: "analyze_20250823_165445"
+                status: "completed"
+                persona: "analyzer"
+                mcpServers: ["sequential", "context7"]
+                results:
+                  insights: 23
+                  recommendations: 8
+                  criticalIssues: 2
+                  executionTime: 45.2
+                output: "Comprehensive analysis completed with 23 insights..."
+
+  /commands/implement:
+    post:
+      tags: [SuperClaude Commands]
+      summary: Execute SuperClaude implement command
+      description: |
+        Implement features and code using intelligent persona activation
+        and MCP server coordination for optimal results.
+      operationId: executeImplementCommand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuperClaudeCommandRequest'
+            examples:
+              apiImplementation:
+                summary: Implement REST API
+                value:
+                  target: "user authentication API"
+                  flags: ["--type api", "--persona-backend", "--validate"]
+                  context: "OAuth2 implementation with JWT tokens"
+              uiComponent:
+                summary: Implement UI component
+                value:
+                  target: "dashboard component"
+                  flags: ["--framework react", "--persona-frontend", "--magic"]
+                  context: "responsive dashboard with dark mode support"
+      responses:
+        '202':
+          description: Implementation started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: API key for authentication
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token authentication
+    OAuth2:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.supercloud.ai/oauth/authorize
+          tokenUrl: https://auth.supercloud.ai/oauth/token
+          scopes:
+            read: Read access to API resources
+            write: Write access to API resources
+            admin: Administrative access to all resources
+
+  schemas:
+    SwarmInitRequest:
+      type: object
+      required: [topology]
+      properties:
+        topology:
+          type: string
+          enum: [mesh, hierarchical, ring, star]
+          description: Swarm topology type
+        maxAgents:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 5
+          description: Maximum number of agents
+        strategy:
+          type: string
+          enum: [balanced, specialized, adaptive]
+          default: balanced
+          description: Distribution strategy
+      example:
+        topology: "mesh"
+        maxAgents: 6
+        strategy: "balanced"
+
+    SwarmResponse:
+      type: object
+      properties:
+        swarmId:
+          type: string
+          description: Unique swarm identifier
+        topology:
+          type: string
+          description: Swarm topology
+        maxAgents:
+          type: integer
+          description: Maximum agents configured
+        activeAgents:
+          type: integer
+          description: Currently active agents
+        strategy:
+          type: string
+          description: Distribution strategy
+        status:
+          type: string
+          enum: [initialized, operational, scaling, error]
+          description: Current swarm status
+        createdAt:
+          type: string
+          format: date-time
+          description: Swarm creation timestamp
+        metadata:
+          type: object
+          additionalProperties: true
+          description: Additional swarm metadata
+
+    SwarmStatusResponse:
+      type: object
+      properties:
+        swarms:
+          type: array
+          items:
+            type: object
+            properties:
+              swarmId:
+                type: string
+              topology:
+                type: string
+              activeAgents:
+                type: integer
+              maxAgents:
+                type: integer
+              status:
+                type: string
+                enum: [initialized, operational, scaling, error, maintenance]
+              uptime:
+                type: integer
+                description: Uptime in seconds
+              performance:
+                $ref: '#/components/schemas/SwarmPerformance'
+        totalSwarms:
+          type: integer
+          description: Total number of swarms
+
+    SwarmPerformance:
+      type: object
+      properties:
+        avgResponseTime:
+          type: number
+          description: Average response time in milliseconds
+        completedTasks:
+          type: integer
+          description: Total completed tasks
+        errorRate:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Error rate as decimal
+        throughput:
+          type: number
+          description: Tasks per hour
+
+    AgentSpawnRequest:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [researcher, coder, analyst, optimizer, coordinator, tester]
+          description: Agent type specification
+        name:
+          type: string
+          description: Custom agent name
+        capabilities:
+          type: array
+          items:
+            type: string
+          description: Agent capabilities list
+        swarmId:
+          type: string
+          description: Target swarm for agent deployment
+
+    AgentResponse:
+      type: object
+      properties:
+        agentId:
+          type: string
+          description: Unique agent identifier
+        type:
+          type: string
+          description: Agent type
+        name:
+          type: string
+          description: Agent name
+        capabilities:
+          type: array
+          items:
+            type: string
+          description: Agent capabilities
+        status:
+          type: string
+          enum: [initializing, ready, busy, error, offline]
+          description: Current agent status
+        swarmId:
+          type: string
+          description: Associated swarm ID
+        createdAt:
+          type: string
+          format: date-time
+          description: Agent creation timestamp
+        performance:
+          $ref: '#/components/schemas/AgentPerformance'
+
+    AgentPerformance:
+      type: object
+      properties:
+        tasksCompleted:
+          type: integer
+        avgExecutionTime:
+          type: number
+        successRate:
+          type: number
+        lastActivity:
+          type: string
+          format: date-time
+
+    TaskOrchestrateRequest:
+      type: object
+      required: [task]
+      properties:
+        task:
+          type: string
+          description: Task description or instructions
+        strategy:
+          type: string
+          enum: [parallel, sequential, adaptive]
+          default: adaptive
+          description: Execution strategy
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+          default: medium
+          description: Task priority
+        maxAgents:
+          type: integer
+          minimum: 1
+          maximum: 10
+          description: Maximum agents to use
+        timeout:
+          type: integer
+          description: Timeout in seconds
+        dependencies:
+          type: array
+          items:
+            type: string
+          description: Task dependencies
+
+    TaskResponse:
+      type: object
+      properties:
+        taskId:
+          type: string
+          description: Unique task identifier
+        status:
+          type: string
+          enum: [accepted, running, completed, failed, cancelled]
+          description: Current task status
+        strategy:
+          type: string
+          description: Execution strategy used
+        assignedAgents:
+          type: integer
+          description: Number of assigned agents
+        estimatedDuration:
+          type: integer
+          description: Estimated duration in seconds
+        priority:
+          type: string
+          description: Task priority level
+        createdAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        results:
+          type: object
+          additionalProperties: true
+          description: Task execution results
+
+    NeuralStatusResponse:
+      type: object
+      properties:
+        models:
+          type: array
+          items:
+            $ref: '#/components/schemas/NeuralModel'
+        totalModels:
+          type: integer
+        activeTraining:
+          type: integer
+        simdEnabled:
+          type: boolean
+        systemLoad:
+          type: number
+
+    NeuralModel:
+      type: object
+      properties:
+        modelId:
+          type: string
+        status:
+          type: string
+          enum: [training, ready, error, updating]
+        accuracy:
+          type: number
+          minimum: 0
+          maximum: 1
+        loss:
+          type: number
+        trainingProgress:
+          type: number
+          minimum: 0
+          maximum: 1
+        inferenceTime:
+          type: number
+          description: Average inference time in milliseconds
+        simdAcceleration:
+          type: boolean
+
+    NeuralTrainRequest:
+      type: object
+      required: [patternType, trainingData]
+      properties:
+        patternType:
+          type: string
+          enum: [coordination, optimization, prediction]
+          description: Neural pattern type to train
+        trainingData:
+          type: string
+          description: Training data source or content
+        epochs:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 50
+          description: Number of training epochs
+        learningRate:
+          type: number
+          minimum: 0.00001
+          maximum: 1
+          default: 0.001
+          description: Learning rate for training
+        batchSize:
+          type: integer
+          minimum: 1
+          default: 32
+        validatePercentage:
+          type: number
+          minimum: 0
+          maximum: 0.5
+          default: 0.2
+
+    TrainingResponse:
+      type: object
+      properties:
+        trainingId:
+          type: string
+        modelId:
+          type: string
+        patternType:
+          type: string
+        estimatedDuration:
+          type: integer
+          description: Estimated training duration in seconds
+        simdEnabled:
+          type: boolean
+        status:
+          type: string
+          enum: [started, queued, error]
+        queuePosition:
+          type: integer
+        resourceAllocation:
+          type: object
+          properties:
+            cpuCores:
+              type: integer
+            memoryMB:
+              type: integer
+            simdUnits:
+              type: integer
+
+    MemoryEntriesResponse:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/MemoryEntry'
+        total:
+          type: integer
+          description: Total number of entries
+        hasMore:
+          type: boolean
+          description: Whether more entries are available
+        namespace:
+          type: string
+          description: Queried namespace
+
+    MemoryEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        key:
+          type: string
+        value:
+          type: string
+        namespace:
+          type: string
+        metadata:
+          type: string
+          nullable: true
+        createdAt:
+          type: integer
+          description: Unix timestamp
+        updatedAt:
+          type: integer
+          description: Unix timestamp
+        accessedAt:
+          type: integer
+          description: Unix timestamp
+        accessCount:
+          type: integer
+        ttl:
+          type: integer
+          nullable: true
+          description: Time to live in seconds
+        expiresAt:
+          type: integer
+          nullable: true
+          description: Expiration timestamp
+
+    MemoryStoreRequest:
+      type: object
+      required: [key, value]
+      properties:
+        key:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Memory entry key
+        value:
+          type: string
+          maxLength: 10485760
+          description: Memory entry value (max 10MB)
+        namespace:
+          type: string
+          default: "default"
+          maxLength: 100
+          description: Namespace for entry
+        metadata:
+          type: string
+          nullable: true
+          maxLength: 65535
+          description: Additional metadata as JSON string
+        ttl:
+          type: integer
+          minimum: 1
+          description: Time to live in seconds
+
+    MemoryStoreResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        key:
+          type: string
+        namespace:
+          type: string
+        stored:
+          type: boolean
+        expiresAt:
+          type: integer
+          nullable: true
+        replaced:
+          type: boolean
+          description: Whether existing entry was replaced
+
+    SystemMetricsResponse:
+      type: object
+      properties:
+        system:
+          $ref: '#/components/schemas/SystemMetrics'
+        performance:
+          $ref: '#/components/schemas/PerformanceMetrics'
+        neural:
+          $ref: '#/components/schemas/NeuralMetrics'
+        database:
+          $ref: '#/components/schemas/DatabaseMetrics'
+        timestamp:
+          type: string
+          format: date-time
+        timeRange:
+          type: string
+        dataPoints:
+          type: integer
+
+    SystemMetrics:
+      type: object
+      properties:
+        memoryTotal:
+          type: integer
+          description: Total memory in bytes
+        memoryUsed:
+          type: integer
+          description: Used memory in bytes
+        memoryUsagePercent:
+          type: number
+          description: Memory usage percentage
+        memoryEfficiency:
+          type: number
+          description: Memory efficiency percentage
+        cpuCount:
+          type: integer
+          description: Number of CPU cores
+        cpuLoad:
+          type: number
+          description: CPU load average
+        uptime:
+          type: number
+          description: System uptime in seconds
+        platform:
+          type: string
+          description: Operating system platform
+
+    PerformanceMetrics:
+      type: object
+      properties:
+        avgResponseTime:
+          type: number
+          description: Average response time in ms
+        completedTasks:
+          type: integer
+        errorRate:
+          type: number
+        throughputPerHour:
+          type: number
+        activeConnections:
+          type: integer
+        queueLength:
+          type: integer
+
+    NeuralMetrics:
+      type: object
+      properties:
+        activeModels:
+          type: integer
+        trainingProgress:
+          type: number
+        simdUtilization:
+          type: number
+        inferenceCount:
+          type: integer
+        totalTrainingTime:
+          type: number
+        averageAccuracy:
+          type: number
+
+    DatabaseMetrics:
+      type: object
+      properties:
+        totalEntries:
+          type: integer
+        databaseSize:
+          type: integer
+          description: Database size in bytes
+        activeConnections:
+          type: integer
+        queryResponseTime:
+          type: number
+        cacheHitRate:
+          type: number
+
+    BottleneckAnalysisResponse:
+      type: object
+      properties:
+        bottlenecks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Bottleneck'
+        overallScore:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Overall system performance score
+        criticalIssues:
+          type: integer
+          description: Number of critical performance issues
+        recommendations:
+          type: integer
+          description: Number of optimization recommendations
+        timestamp:
+          type: string
+          format: date-time
+
+    Bottleneck:
+      type: object
+      properties:
+        component:
+          type: string
+          description: System component with bottleneck
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        utilization:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Resource utilization level
+        impact:
+          type: string
+          description: Performance impact description
+        recommendation:
+          type: string
+          description: Optimization recommendation
+        estimatedImprovement:
+          type: number
+          description: Expected performance improvement percentage
+
+    SuperClaudeCommandRequest:
+      type: object
+      required: [target]
+      properties:
+        target:
+          type: string
+          description: Target for command execution
+        flags:
+          type: array
+          items:
+            type: string
+          description: Command flags and options
+        context:
+          type: string
+          description: Additional context for command
+        timeout:
+          type: integer
+          description: Command timeout in seconds
+        priority:
+          type: string
+          enum: [low, medium, high, urgent]
+          default: medium
+
+    CommandResponse:
+      type: object
+      properties:
+        commandId:
+          type: string
+        status:
+          type: string
+          enum: [started, running, completed, failed, timeout]
+        persona:
+          type: string
+          description: Activated persona
+        mcpServers:
+          type: array
+          items:
+            type: string
+          description: Activated MCP servers
+        results:
+          type: object
+          additionalProperties: true
+        output:
+          type: string
+          description: Command output
+        executionTime:
+          type: number
+          description: Execution time in seconds
+        resourceUsage:
+          $ref: '#/components/schemas/ResourceUsage'
+
+    ResourceUsage:
+      type: object
+      properties:
+        tokensUsed:
+          type: integer
+        memoryPeak:
+          type: integer
+        cpuTime:
+          type: number
+        networkRequests:
+          type: integer
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error type
+        message:
+          type: string
+          description: Human-readable error message
+        code:
+          type: integer
+          description: Error code
+        details:
+          type: object
+          additionalProperties: true
+          description: Additional error details
+        timestamp:
+          type: string
+          format: date-time
+        requestId:
+          type: string
+          description: Request identifier for debugging
+
+  responses:
+    BadRequest:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "validation_error"
+            message: "Invalid topology specified"
+            code: 400
+            timestamp: "2025-08-23T16:52:30.000Z"
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "not_found"
+            message: "Swarm not found"
+            code: 404
+            timestamp: "2025-08-23T16:52:30.000Z"
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "internal_error"
+            message: "Unexpected system error"
+            code: 500
+            timestamp: "2025-08-23T16:52:30.000Z"
+
+  parameters:
+    SwarmId:
+      name: swarmId
+      in: path
+      required: true
+      description: Unique swarm identifier
+      schema:
+        type: string
+        pattern: '^swarm_[a-zA-Z0-9_]+$'
+
+    AgentId:
+      name: agentId
+      in: path
+      required: true
+      description: Unique agent identifier
+      schema:
+        type: string
+        pattern: '^agent_[a-zA-Z0-9_]+$'
+
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      description: Unique task identifier
+      schema:
+        type: string
+        pattern: '^task_[a-zA-Z0-9_]+$'

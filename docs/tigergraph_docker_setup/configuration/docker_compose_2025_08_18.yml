@@ -1,0 +1,133 @@
+# TigerGraph Docker Compose Configuration
+# Created: 2025-08-18 23:34:07 UTC
+# Updated: 2025-08-19 15:00:00 UTC
+# Environment: Windows 10 Docker Desktop Application
+# Version: 1.1.0
+# Note: This configuration is for docker-compose usage. 
+# Current deployment uses direct docker run commands via Windows Docker Desktop.
+
+version: '3.8'
+
+services:
+  tigergraph:
+    image: tigergraph/tigergraph:3.9.3
+    container_name: tigergraph_dev_windows
+    hostname: tigergraph-dev
+    restart: unless-stopped
+    
+    # IMPORTANT: Currently deployed using Windows Docker Desktop with docker run command:
+    # "/mnt/c/Program Files/Docker/Docker/resources/bin/docker.exe" run -d \
+    #   --name tigergraph_dev_windows --hostname tigergraph-dev \
+    #   -p 9000:9000 -p 9443:9443 -p 8123:8123 -p 14240:14240 \
+    #   -e TG_USER=tigergraph -e TG_PASSWORD=tigergraph123 -e TG_ADMIN_PASSWORD=admin123 \
+    #   --restart unless-stopped tigergraph/tigergraph:3.9.3
+    
+    # Port mappings
+    ports:
+      - "9000:9000"    # HTTP REST API
+      - "9443:9443"    # HTTPS REST API  
+      - "8123:8123"    # Admin/GSQL
+      - "14240:14240"  # GraphStudio
+    
+    # Environment variables
+    environment:
+      - TG_USER=tigergraph
+      - TG_PASSWORD=tigergraph123
+      - TG_ADMIN_PASSWORD=admin123
+      - TG_LICENSE_KEY=${TG_LICENSE_KEY:-}
+      - ENABLE_GRAPHSTUDIO=true
+      - ENABLE_REST_API=true
+      - GSQL_WEB_ENABLED=true
+      
+    # Volume mounts
+    volumes:
+      - tigergraph_data:/home/tigergraph/tigergraph/data
+      - tigergraph_logs:/home/tigergraph/tigergraph/logs
+      - tigergraph_config:/home/tigergraph/tigergraph/config
+      - ./backups:/home/tigergraph/backups
+      - ./.env:/home/tigergraph/.env:ro
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+          cpus: '4.0'
+        reservations:
+          memory: 4G
+          cpus: '2.0'
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/echo"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    
+    # Network configuration
+    networks:
+      - tigergraph_network
+    
+    # Additional configurations
+    ulimits:
+      nofile:
+        soft: 1000000
+        hard: 1000000
+      memlock:
+        soft: -1
+        hard: -1
+    
+    # Security options
+    security_opt:
+      - seccomp:unconfined
+    
+    # Privileged mode (if needed for development)
+    # privileged: true
+
+# Network configuration
+networks:
+  tigergraph_network:
+    driver: bridge
+    name: tigergraph_network
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+# Volume configuration
+volumes:
+  tigergraph_data:
+    driver: local
+    name: tigergraph_data
+  tigergraph_logs:
+    driver: local  
+    name: tigergraph_logs
+  tigergraph_config:
+    driver: local
+    name: tigergraph_config
+
+# Additional services (optional)
+  
+  # TigerGraph Monitor (optional)
+  # tg_monitor:
+  #   image: prom/prometheus:latest
+  #   container_name: tg_monitor
+  #   ports:
+  #     - "9090:9090"
+  #   networks:
+  #     - tigergraph_network
+  #   depends_on:
+  #     - tigergraph
+
+  # Grafana Dashboard (optional)
+  # tg_dashboard:
+  #   image: grafana/grafana:latest
+  #   container_name: tg_dashboard
+  #   ports:
+  #     - "3000:3000"
+  #   environment:
+  #     - GF_SECURITY_ADMIN_PASSWORD=admin123
+  #   networks:
+  #     - tigergraph_network
+  #   depends_on:
+  #     - tigergraph

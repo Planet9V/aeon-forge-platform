@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Hierarchy - SuperClaude/Claude-Flow</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .nav-breadcrumb {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .nav-breadcrumb a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        .agent-category {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        .agent-category h4 {
+            margin: 0 0 1rem 0;
+            color: #495057;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 0.5rem;
+        }
+        .agent-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .agent-card {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 1rem;
+        }
+        .agent-card h5 {
+            margin: 0 0 0.5rem 0;
+            color: #007bff;
+        }
+        .agent-card .capabilities {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        .info-box {
+            background: #cff4fc;
+            border-left: 4px solid #0dcaf0;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+        .nav-footer {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-footer a {
+            color: #3498db;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border: 1px solid #3498db;
+            border-radius: 4px;
+        }
+        h1 { color: #2c3e50; }
+        h2 { color: #34495e; border-bottom: 2px solid #3498db; padding-bottom: 0.5rem; }
+        h3 { color: #495057; }
+        .hierarchy-diagram {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            font-family: monospace;
+        }
+        .level {
+            margin: 1rem 0;
+            padding: 0.5rem;
+            border-radius: 4px;
+        }
+        .level-1 { background: #e3f2fd; border: 1px solid #2196f3; }
+        .level-2 { background: #e8f5e8; border: 1px solid #4caf50; }
+        .level-3 { background: #fff3e0; border: 1px solid #ff9800; }
+        .level-4 { background: #fce4ec; border: 1px solid #e91e63; }
+    </style>
+</head>
+<body>
+    <div class="nav-breadcrumb">
+        🏠 <a href="../index.html">Documentation Home</a> / 
+        🏗️ <a href="#architecture">Architecture & Design</a> / 
+        🤖 Agent Hierarchy
+    </div>
+
+    <div class="content">
+        <h1>🤖 Agent Hierarchy & Specialization</h1>
+        <p><strong>64 specialized AI agents organized in intelligent hierarchies</strong></p>
+
+        <div class="info-box">
+            <strong>📊 Agent Statistics:</strong> 64 total agents across 4 tiers, with 84.8% problem-solving success rate and 2.8-4.4x speed improvements.
+        </div>
+
+        <h2>🏛️ Hierarchy Structure</h2>
+
+        <div class="hierarchy-diagram">
+            <div style="font-weight: bold; margin-bottom: 1rem;">SuperClaude/Claude-Flow Agent Hierarchy</div>
+            
+            <div class="level level-1">
+                <strong>Tier 1: Coordination Layer</strong><br>
+                hierarchical-coordinator | mesh-coordinator | adaptive-coordinator | swarm-init
+            </div>
+            
+            <div class="level level-2">
+                <strong>Tier 2: Core Development</strong><br>
+                coder | reviewer | tester | planner | researcher | deep-researcher | architect
+            </div>
+            
+            <div class="level level-3">
+                <strong>Tier 3: Specialized Services</strong><br>
+                backend-dev | mobile-dev | ml-developer | system-architect | performance | security
+            </div>
+            
+            <div class="level level-4">
+                <strong>Tier 4: Support & Integration</strong><br>
+                github-modes | pr-manager | workflow-automation | memory-coordinator | neural
+            </div>
+        </div>
+
+        <h2>🎯 Core Development Agents</h2>
+
+        <div class="agent-category">
+            <h4>💻 Primary Development</h4>
+            <div class="agent-list">
+                <div class="agent-card">
+                    <h5>🔨 coder</h5>
+                    <div class="capabilities">Implementation specialist for clean, efficient code generation with framework awareness</div>
+                </div>
+                <div class="agent-card">
+                    <h5>👁️ reviewer</h5>
+                    <div class="capabilities">Code review and quality assurance with security and performance analysis</div>
+                </div>
+                <div class="agent-card">
+                    <h5>🧪 tester</h5>
+                    <div class="capabilities">Comprehensive testing specialist for unit, integration, and E2E testing</div>
+                </div>
+                <div class="agent-card">
+                    <h5>📋 planner</h5>
+                    <div class="capabilities">Strategic planning and task orchestration for complex projects</div>
+                </div>
+                <div class="agent-card">
+                    <h5>🔍 researcher</h5>
+                    <div class="capabilities">Information gathering and analysis for technical decision-making</div>
+                </div>
+                <div class="agent-card">
+                    <h5>🎓 deep-researcher</h5>
+                    <div class="capabilities">Advanced research with Perplexity integration for complex investigations</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>🏗️ Architecture & Design</h2>
+
+        <div class="agent-category">
+            <h4>🏛️ System Design</h4>
+            <div class="agent-list">
+                <div class="agent-card">
+                    <h5>🏗️ system-architect</h5>
+                    <div class="capabilities">High-level system design patterns and architectural decisions</div>
+                </div>
+                <div class="agent-card">
+                    <h5>📐 architect</h5>
+                    <div class="capabilities">SPARC Architecture phase specialist for technical system design</div>
+                </div>
+                <div class="agent-card">
+                    <h5>📊 code-analyzer</h5>
+                    <div class="capabilities">Advanced code quality analysis and improvement recommendations</div>
+                </div>
+                <div class="agent-card">
+                    <h5>🚀 base-template-generator</h5>
+                    <div class="capabilities">Foundation templates and boilerplate code generation</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>🎯 Specialized Development</h2>
+
+        <div class="agent-category">
+            <h4>🌐 Platform Specialists</h4>
+            <div class="agent-list">
+                <div class="agent-card">
+                    <h5>🖥️ backend-dev</h5>
+                    <div class="capabilities">Backend API development including REST and GraphQL endpoints</div>
+                </div>
+                <div class="agent-card">
+                    <h5>📱 mobile-dev</h5>
+                    <div class="capabilities">React Native mobile application development for iOS and Android</div>
+                </div>
+                <div class="agent-card">
+                    <h5>🤖 ml-developer</h5>
+                    <div class="capabilities">Machine learning model development, training, and deployment</div>
+                </div>
+                <div class="agent-card">
+                    <h5>🔧 cicd-engineer</h5>
+                    <div class="capabilities">GitHub Actions CI/CD pipeline creation and optimization</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>⚡ Performance & Security</h2>
+
+        <div class="agent-category">
+            <h4>🛡️ Quality Assurance</h4>
+            <div class="agent-list">
+                <div class="agent-card">
+                    <h5>⚡ perf-analyzer</h5>
+                    <div class="capabilities">Performance bottleneck identification and optimization strategies</div>
+                </div>
+                <div class="agent-card">
+                    <h5>🔒 security-manager</h5>
+                    <div class="capabilities">Security mechanisms for distributed consensus and threat detection</div>
+                </div>
+                <div class="agent-card">
+                    <h5>📈 performance-benchmarker</h5>
+                    <div class="capabilities">Performance benchmarking for distributed systems and applications</div>
+                </div>
+                <div class="agent-card">
+                    <h5>✅ production-validator</h5>
+                    <div class="capabilities">Production readiness validation and deployment verification</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>🐙 GitHub & Repository Management</h2>
+
+        <div class="agent-category">
+            <h4>📦 Repository Operations</h4>
+            <div class="agent-list">
+                <div class="agent-card">
+                    <h5>🐙 github-modes</h5>
+                    <div class="capabilities">Comprehensive GitHub integration with workflow orchestration</div>
+                </div>
+                <div class="agent-card">
+                    <h5>🔀 pr-manager</h5>
+                    <div class="capabilities">Pull request lifecycle management and workflow coordination</div>
+                </div>
+                <div class="agent-card">
+                    <h5>🔍 code-review-swarm</h5>
+                    <div class="capabilities">Intelligent code reviews beyond traditional static analysis</div>
+                </div>
+                <div class="agent-card">
+                    <h5>📋 issue-tracker</h5>
+                    <div class="capabilities">Intelligent issue management with automated tracking and coordination</div>
+                </div>
+                <div class="agent-card">
+                    <h5>🚀 release-manager</h5>
+                    <div class="capabilities">Automated release coordination with multi-package deployment</div>
+                </div>
+                <div class="agent-card">
+                    <h5>⚙️ workflow-automation</h5>
+                    <div class="capabilities">GitHub Actions workflows with adaptive multi-agent coordination</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>🧠 Intelligence & Coordination</h2>
+
+        <div class="agent-category">
+            <h4>🎛️ System Intelligence</h4>
+            <div class="agent-list">
+                <div class="agent-card">
+                    <h5>🧠 memory-coordinator</h5>
+                    <div class="capabilities">Cross-session memory management and knowledge sharing</div>
+                </div>
+                <div class="agent-card">
+                    <h5>🎯 task-orchestrator</h5>
+                    <div class="capabilities">Complex task decomposition and execution planning</div>
+                </div>
+                <div class="agent-card">
+                    <h5>🤖 smart-agent</h5>
+                    <div class="capabilities">Intelligent agent coordination and dynamic spawning</div>
+                </div>
+                <div class="agent-card">
+                    <h5>🧩 adaptive-coordinator</h5>
+                    <div class="capabilities">Dynamic topology switching with self-organizing patterns</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>🎯 Agent Selection Guidelines</h2>
+
+        <div class="info-box">
+            <strong>🎯 Selection Strategy:</strong>
+            <ul>
+                <li><strong>Single Task:</strong> Use specific agent (coder, tester, reviewer)</li>
+                <li><strong>Multi-Domain:</strong> Use coordinators (hierarchical, mesh, adaptive)</li>
+                <li><strong>Research-Heavy:</strong> deep-researcher + researcher combination</li>
+                <li><strong>Quality Focus:</strong> reviewer + performance + security agents</li>
+                <li><strong>Complex Projects:</strong> architect + system-architect + coordinators</li>
+            </ul>
+        </div>
+
+        <p>For agent spawning examples, see: <a href="agent-spawning.html">Agent Spawning Guide</a></p>
+        <p>For performance metrics, see: <a href="performance-monitoring.html">Performance Monitoring</a></p>
+    </div>
+
+    <div class="nav-footer">
+        <a href="database-schema.html">← Previous: Database Schema</a>
+        <a href="agent-spawning.html">Next: Agent Spawning →</a>
+    </div>
+</body>
+</html>

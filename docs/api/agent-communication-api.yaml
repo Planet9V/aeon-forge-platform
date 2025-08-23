@@ -1,0 +1,1070 @@
+openapi: 3.0.3
+info:
+  title: Agent Communication Protocols API
+  description: |
+    Real-time agent communication and coordination protocols for the
+    SuperClaude/Claude-Flow integration platform. This specification defines
+    messaging patterns, coordination protocols, and inter-agent communication.
+    
+    ## Communication Architecture
+    - **Message Types**: Command, Response, Broadcast, Notification, Heartbeat
+    - **Delivery Guarantees**: At-least-once, exactly-once, fire-and-forget
+    - **Routing**: Direct messaging, topic-based pub/sub, hierarchical routing
+    - **Security**: Message authentication, encryption, role-based access
+    - **Performance**: Sub-100ms latency, 10K+ messages/sec throughput
+    
+    ## Protocol Features
+    - **Multi-Agent Coordination**: Distributed consensus and decision making
+    - **Task Distribution**: Dynamic load balancing and work allocation
+    - **Status Synchronization**: Real-time health and availability tracking
+    - **Event Streaming**: Publish-subscribe event distribution
+    - **Failure Handling**: Circuit breakers, retry logic, dead letter queues
+    
+  version: 2.0.0
+  contact:
+    name: SuperClaude Support
+    url: https://github.com/ruvnet/claude-flow
+
+servers:
+  - url: ws://localhost:8080/api/v2/agent-comm
+    description: WebSocket communication server
+  - url: http://localhost:8080/api/v2/agent-comm
+    description: HTTP communication server
+  - url: https://api.supercloud.ai/v2/agent-comm
+    description: Production communication server
+
+security:
+  - ApiKeyAuth: []
+  - BearerAuth: []
+
+tags:
+  - name: Direct Messaging
+    description: Point-to-point agent communication
+  - name: Broadcast Communication
+    description: One-to-many message distribution
+  - name: Topic Subscription
+    description: Publish-subscribe messaging patterns
+  - name: Coordination Protocols
+    description: Multi-agent coordination and consensus
+  - name: Status Synchronization
+    description: Agent health and availability tracking
+  - name: Event Streaming
+    description: Real-time event distribution
+
+paths:
+  # Direct Messaging
+  /messages/send:
+    post:
+      tags: [Direct Messaging]
+      summary: Send direct message between agents
+      description: |
+        Send a direct message from one agent to another with delivery guarantees
+        and optional response handling. Supports synchronous and asynchronous delivery.
+      operationId: sendDirectMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DirectMessageRequest'
+            examples:
+              taskAssignment:
+                summary: Task assignment message
+                value:
+                  from: "agent_coordinator_001"
+                  to: "agent_researcher_002"
+                  messageType: "TASK_ASSIGNMENT"
+                  payload:
+                    taskId: "task_research_20250823_171234"
+                    description: "Analyze security vulnerabilities in React components"
+                    priority: "high"
+                    deadline: "2025-08-23T20:00:00Z"
+                  deliveryMode: "exactly-once"
+                  responseRequired: true
+                  timeout: 30
+              statusUpdate:
+                summary: Status update notification
+                value:
+                  from: "agent_coder_003"
+                  to: "agent_coordinator_001"
+                  messageType: "STATUS_UPDATE"
+                  payload:
+                    agentId: "agent_coder_003"
+                    status: "completed"
+                    taskId: "task_implement_20250823_165432"
+                    result: "Successfully implemented authentication middleware"
+                  deliveryMode: "at-least-once"
+                  responseRequired: false
+      responses:
+        '200':
+          description: Message sent successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              example:
+                messageId: "msg_20250823_171456_001"
+                status: "sent"
+                deliveryConfirmed: true
+                timestamp: "2025-08-23T17:14:56.000Z"
+                responseReceived: false
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: Target agent not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /messages/receive:
+    get:
+      tags: [Direct Messaging]
+      summary: Poll for incoming messages
+      description: |
+        Poll for incoming messages for a specific agent with optional filtering
+        and batch retrieval. Supports long polling for real-time updates.
+      operationId: receiveMessages
+      parameters:
+        - name: agentId
+          in: query
+          required: true
+          description: Agent ID to receive messages for
+          schema:
+            type: string
+        - name: messageTypes
+          in: query
+          description: Filter by message types
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [TASK_ASSIGNMENT, STATUS_UPDATE, HEARTBEAT, NOTIFICATION, COMMAND, RESPONSE]
+        - name: limit
+          in: query
+          description: Maximum number of messages to retrieve
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+        - name: timeout
+          in: query
+          description: Long polling timeout in seconds
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 60
+            default: 0
+        - name: acknowledgeReceived
+          in: query
+          description: Automatically acknowledge received messages
+          schema:
+            type: boolean
+            default: true
+      responses:
+        '200':
+          description: Messages retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageBatch'
+              example:
+                messages:
+                  - messageId: "msg_20250823_171456_001"
+                    from: "agent_coordinator_001"
+                    to: "agent_researcher_002"
+                    messageType: "TASK_ASSIGNMENT"
+                    payload:
+                      taskId: "task_research_20250823_171234"
+                      description: "Analyze security vulnerabilities"
+                    timestamp: "2025-08-23T17:14:56.000Z"
+                    priority: "high"
+                    responseRequired: true
+                  - messageId: "msg_20250823_171523_002"
+                    from: "agent_monitor_004"
+                    to: "agent_researcher_002"
+                    messageType: "HEARTBEAT"
+                    payload:
+                      status: "alive"
+                      load: 0.35
+                    timestamp: "2025-08-23T17:15:23.000Z"
+                totalMessages: 2
+                hasMore: false
+
+  /messages/{messageId}/respond:
+    post:
+      tags: [Direct Messaging]
+      summary: Send response to received message
+      description: Send response to a previously received message that requires response
+      operationId: respondToMessage
+      parameters:
+        - name: messageId
+          in: path
+          required: true
+          description: Original message ID to respond to
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageResponseRequest'
+            example:
+              from: "agent_researcher_002"
+              responseType: "TASK_ACCEPTED"
+              payload:
+                taskId: "task_research_20250823_171234"
+                accepted: true
+                estimatedCompletion: "2025-08-23T19:30:00Z"
+                message: "Task accepted and analysis in progress"
+      responses:
+        '200':
+          description: Response sent successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+
+  # Broadcast Communication
+  /broadcast/send:
+    post:
+      tags: [Broadcast Communication]
+      summary: Send broadcast message to multiple agents
+      description: |
+        Send broadcast message to multiple agents or all agents in a swarm
+        with filtering capabilities and delivery tracking.
+      operationId: sendBroadcast
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BroadcastRequest'
+            examples:
+              swarmShutdown:
+                summary: Swarm shutdown announcement
+                value:
+                  from: "agent_coordinator_001"
+                  scope: "swarm"
+                  swarmId: "swarm_mesh_20250823_164327"
+                  messageType: "SYSTEM_ANNOUNCEMENT"
+                  payload:
+                    action: "prepare_shutdown"
+                    timeoutSeconds: 300
+                    message: "Swarm maintenance scheduled in 5 minutes"
+                  priority: "critical"
+              performanceAlert:
+                summary: Performance alert broadcast
+                value:
+                  from: "system_monitor"
+                  scope: "agentTypes"
+                  targetAgentTypes: ["researcher", "analyst"]
+                  messageType: "PERFORMANCE_ALERT"
+                  payload:
+                    alertType: "high_memory_usage"
+                    threshold: 0.85
+                    currentUsage: 0.91
+                    recommendation: "Scale down non-critical tasks"
+      responses:
+        '200':
+          description: Broadcast sent successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BroadcastResponse'
+              example:
+                broadcastId: "broadcast_20250823_172156"
+                targetAgents: 6
+                deliveredCount: 6
+                failedCount: 0
+                timestamp: "2025-08-23T17:21:56.000Z"
+
+  # Topic Subscription
+  /topics/subscribe:
+    post:
+      tags: [Topic Subscription]
+      summary: Subscribe agent to topics
+      description: |
+        Subscribe an agent to one or more topics for receiving published messages.
+        Supports topic patterns and filtering rules.
+      operationId: subscribeToTopics
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TopicSubscriptionRequest'
+            example:
+              agentId: "agent_analyst_005"
+              topics:
+                - "performance.alerts"
+                - "task.assignments.analyst"
+                - "swarm.*.status"
+              filters:
+                - field: "priority"
+                  operator: "in"
+                  values: ["high", "critical"]
+                - field: "messageType"
+                  operator: "not_equals"
+                  values: ["HEARTBEAT"]
+      responses:
+        '200':
+          description: Subscription created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+              example:
+                subscriptionId: "sub_agent_analyst_005_20250823"
+                agentId: "agent_analyst_005"
+                topics: 3
+                filtersApplied: 2
+                status: "active"
+
+  /topics/publish:
+    post:
+      tags: [Topic Subscription]
+      summary: Publish message to topic
+      description: |
+        Publish a message to a specific topic that will be delivered to all
+        subscribed agents matching the topic and filters.
+      operationId: publishToTopic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TopicPublishRequest'
+            examples:
+              performanceMetric:
+                summary: Performance metric publication
+                value:
+                  topic: "performance.alerts"
+                  messageType: "METRIC_UPDATE"
+                  payload:
+                    metricType: "memory_usage"
+                    component: "neural_training"
+                    value: 0.89
+                    timestamp: "2025-08-23T17:25:00.000Z"
+                    threshold: 0.85
+                  priority: "medium"
+                  ttl: 300
+              taskCompletion:
+                summary: Task completion notification
+                value:
+                  topic: "task.completions"
+                  messageType: "TASK_COMPLETED"
+                  payload:
+                    taskId: "task_research_20250823_171234"
+                    agentId: "agent_researcher_002"
+                    result: "Analysis complete - 3 vulnerabilities found"
+                    executionTime: 2847
+                  priority: "normal"
+      responses:
+        '200':
+          description: Message published successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublishResponse'
+              example:
+                messageId: "pub_20250823_172534_001"
+                topic: "performance.alerts"
+                subscriberCount: 4
+                deliveredCount: 4
+                timestamp: "2025-08-23T17:25:34.000Z"
+
+  # Coordination Protocols
+  /coordination/consensus/initiate:
+    post:
+      tags: [Coordination Protocols]
+      summary: Initiate consensus protocol
+      description: |
+        Initiate a distributed consensus protocol among agents for decision making.
+        Supports RAFT, Byzantine fault tolerance, and custom consensus algorithms.
+      operationId: initiateConsensus
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsensusInitiateRequest'
+            example:
+              consensusId: "consensus_resource_allocation_20250823"
+              algorithm: "raft"
+              participants: ["agent_coordinator_001", "agent_optimizer_003", "agent_analyst_005"]
+              proposal:
+                type: "resource_allocation"
+                description: "Allocate additional memory to neural training"
+                options:
+                  - option: "increase_memory_20_percent"
+                    description: "Increase memory allocation by 20%"
+                    impact: "medium"
+                  - option: "increase_memory_50_percent"
+                    description: "Increase memory allocation by 50%"
+                    impact: "high"
+              timeout: 60
+              requiredQuorum: 0.67
+      responses:
+        '202':
+          description: Consensus protocol initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsensusResponse'
+              example:
+                consensusId: "consensus_resource_allocation_20250823"
+                status: "initiated"
+                participants: 3
+                currentPhase: "proposal"
+                timeout: 60
+                startTime: "2025-08-23T17:30:00.000Z"
+
+  /coordination/consensus/{consensusId}/vote:
+    post:
+      tags: [Coordination Protocols]
+      summary: Submit vote for consensus
+      description: Submit vote from participating agent in consensus protocol
+      operationId: submitConsensusVote
+      parameters:
+        - name: consensusId
+          in: path
+          required: true
+          description: Consensus protocol ID
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsensusVoteRequest'
+            example:
+              agentId: "agent_coordinator_001"
+              vote: "approve"
+              selectedOption: "increase_memory_20_percent"
+              reasoning: "Balanced approach considering current system load"
+              confidence: 0.85
+      responses:
+        '200':
+          description: Vote submitted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoteResponse'
+
+  /coordination/consensus/{consensusId}/status:
+    get:
+      tags: [Coordination Protocols]
+      summary: Get consensus protocol status
+      description: Retrieve current status and results of consensus protocol
+      operationId: getConsensusStatus
+      parameters:
+        - name: consensusId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Consensus status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsensusStatusResponse'
+              example:
+                consensusId: "consensus_resource_allocation_20250823"
+                status: "completed"
+                result: "approved"
+                selectedOption: "increase_memory_20_percent"
+                votes:
+                  - agentId: "agent_coordinator_001"
+                    vote: "approve"
+                    confidence: 0.85
+                  - agentId: "agent_optimizer_003"
+                    vote: "approve"
+                    confidence: 0.78
+                  - agentId: "agent_analyst_005"
+                    vote: "approve"
+                    confidence: 0.92
+                quorumReached: true
+                completedAt: "2025-08-23T17:32:15.000Z"
+
+  # Status Synchronization
+  /status/heartbeat:
+    post:
+      tags: [Status Synchronization]
+      summary: Send agent heartbeat
+      description: |
+        Send heartbeat signal with current status and health information.
+        Used for distributed health monitoring and failure detection.
+      operationId: sendHeartbeat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HeartbeatRequest'
+            example:
+              agentId: "agent_researcher_002"
+              status: "active"
+              health: "healthy"
+              load: 0.45
+              currentTask: "task_research_20250823_171234"
+              capabilities:
+                available: ["research", "analysis"]
+                busy: []
+              resources:
+                memoryUsage: 0.67
+                cpuUsage: 0.34
+              lastActivity: "2025-08-23T17:33:00.000Z"
+      responses:
+        '200':
+          description: Heartbeat received
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeartbeatResponse'
+              example:
+                acknowledged: true
+                nextHeartbeat: "2025-08-23T17:33:30.000Z"
+                systemStatus: "operational"
+                instructions: []
+
+  /status/agents:
+    get:
+      tags: [Status Synchronization]
+      summary: Get agent status overview
+      description: Retrieve status overview of all agents or filtered subset
+      operationId: getAgentStatus
+      parameters:
+        - name: swarmId
+          in: query
+          description: Filter by swarm ID
+          schema:
+            type: string
+        - name: agentTypes
+          in: query
+          description: Filter by agent types
+          schema:
+            type: array
+            items:
+              type: string
+        - name: status
+          in: query
+          description: Filter by status
+          schema:
+            type: string
+            enum: [active, inactive, busy, error, maintenance]
+        - name: includeResources
+          in: query
+          description: Include resource usage information
+          schema:
+            type: boolean
+            default: true
+      responses:
+        '200':
+          description: Agent status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentStatusOverview'
+              example:
+                agents:
+                  - agentId: "agent_researcher_002"
+                    status: "active"
+                    health: "healthy"
+                    load: 0.45
+                    lastHeartbeat: "2025-08-23T17:33:00.000Z"
+                    currentTask: "task_research_20250823_171234"
+                  - agentId: "agent_coder_003"
+                    status: "busy"
+                    health: "healthy"
+                    load: 0.82
+                    lastHeartbeat: "2025-08-23T17:32:58.000Z"
+                    currentTask: "task_implement_20250823_170145"
+                summary:
+                  totalAgents: 6
+                  active: 4
+                  busy: 2
+                  avgLoad: 0.54
+                  healthyAgents: 6
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    DirectMessageRequest:
+      type: object
+      required: [from, to, messageType, payload]
+      properties:
+        from:
+          type: string
+          description: Sender agent ID
+        to:
+          type: string
+          description: Recipient agent ID
+        messageType:
+          type: string
+          enum: [TASK_ASSIGNMENT, STATUS_UPDATE, HEARTBEAT, NOTIFICATION, COMMAND, RESPONSE]
+        payload:
+          type: object
+          description: Message payload
+        deliveryMode:
+          type: string
+          enum: [at-least-once, exactly-once, fire-and-forget]
+          default: at-least-once
+        responseRequired:
+          type: boolean
+          default: false
+        timeout:
+          type: integer
+          description: Response timeout in seconds
+          minimum: 1
+          maximum: 300
+        priority:
+          type: string
+          enum: [low, normal, high, critical]
+          default: normal
+        correlationId:
+          type: string
+          description: Correlation ID for request tracking
+
+    MessageResponse:
+      type: object
+      properties:
+        messageId:
+          type: string
+        status:
+          type: string
+          enum: [sent, delivered, failed, timeout]
+        deliveryConfirmed:
+          type: boolean
+        timestamp:
+          type: string
+          format: date-time
+        responseReceived:
+          type: boolean
+        errorMessage:
+          type: string
+
+    MessageBatch:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+        totalMessages:
+          type: integer
+        hasMore:
+          type: boolean
+        nextToken:
+          type: string
+
+    Message:
+      type: object
+      properties:
+        messageId:
+          type: string
+        from:
+          type: string
+        to:
+          type: string
+        messageType:
+          type: string
+        payload:
+          type: object
+        timestamp:
+          type: string
+          format: date-time
+        priority:
+          type: string
+        responseRequired:
+          type: boolean
+        correlationId:
+          type: string
+        deliveryAttempts:
+          type: integer
+
+    MessageResponseRequest:
+      type: object
+      required: [from, responseType, payload]
+      properties:
+        from:
+          type: string
+          description: Response sender agent ID
+        responseType:
+          type: string
+          enum: [TASK_ACCEPTED, TASK_REJECTED, STATUS_REPORT, ACKNOWLEDGMENT, ERROR, RESULT]
+        payload:
+          type: object
+          description: Response payload
+        correlationId:
+          type: string
+
+    BroadcastRequest:
+      type: object
+      required: [from, scope, messageType, payload]
+      properties:
+        from:
+          type: string
+          description: Broadcaster agent ID
+        scope:
+          type: string
+          enum: [all, swarm, agentTypes, specific]
+          description: Broadcast scope
+        swarmId:
+          type: string
+          description: Target swarm ID (when scope=swarm)
+        targetAgentTypes:
+          type: array
+          items:
+            type: string
+          description: Target agent types (when scope=agentTypes)
+        targetAgents:
+          type: array
+          items:
+            type: string
+          description: Specific agent IDs (when scope=specific)
+        messageType:
+          type: string
+          enum: [SYSTEM_ANNOUNCEMENT, PERFORMANCE_ALERT, TASK_BROADCAST, STATUS_REQUEST]
+        payload:
+          type: object
+        priority:
+          type: string
+          enum: [low, normal, high, critical]
+          default: normal
+        ttl:
+          type: integer
+          description: Message time-to-live in seconds
+
+    BroadcastResponse:
+      type: object
+      properties:
+        broadcastId:
+          type: string
+        targetAgents:
+          type: integer
+        deliveredCount:
+          type: integer
+        failedCount:
+          type: integer
+        timestamp:
+          type: string
+          format: date-time
+        failures:
+          type: array
+          items:
+            type: object
+            properties:
+              agentId:
+                type: string
+              reason:
+                type: string
+
+    TopicSubscriptionRequest:
+      type: object
+      required: [agentId, topics]
+      properties:
+        agentId:
+          type: string
+        topics:
+          type: array
+          items:
+            type: string
+          description: Topic patterns to subscribe to
+        filters:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              operator:
+                type: string
+                enum: [equals, not_equals, in, not_in, greater_than, less_than, contains]
+              values:
+                type: array
+
+    SubscriptionResponse:
+      type: object
+      properties:
+        subscriptionId:
+          type: string
+        agentId:
+          type: string
+        topics:
+          type: integer
+        filtersApplied:
+          type: integer
+        status:
+          type: string
+          enum: [active, paused, error]
+
+    TopicPublishRequest:
+      type: object
+      required: [topic, messageType, payload]
+      properties:
+        topic:
+          type: string
+        messageType:
+          type: string
+        payload:
+          type: object
+        priority:
+          type: string
+          enum: [low, normal, high, critical]
+          default: normal
+        ttl:
+          type: integer
+          description: Message TTL in seconds
+        attributes:
+          type: object
+          description: Additional message attributes for routing
+
+    PublishResponse:
+      type: object
+      properties:
+        messageId:
+          type: string
+        topic:
+          type: string
+        subscriberCount:
+          type: integer
+        deliveredCount:
+          type: integer
+        timestamp:
+          type: string
+          format: date-time
+
+    ConsensusInitiateRequest:
+      type: object
+      required: [consensusId, algorithm, participants, proposal]
+      properties:
+        consensusId:
+          type: string
+        algorithm:
+          type: string
+          enum: [raft, pbft, pow]
+        participants:
+          type: array
+          items:
+            type: string
+        proposal:
+          type: object
+          properties:
+            type:
+              type: string
+            description:
+              type: string
+            options:
+              type: array
+              items:
+                type: object
+        timeout:
+          type: integer
+          description: Consensus timeout in seconds
+        requiredQuorum:
+          type: number
+          minimum: 0.5
+          maximum: 1.0
+          description: Required quorum as decimal
+
+    ConsensusResponse:
+      type: object
+      properties:
+        consensusId:
+          type: string
+        status:
+          type: string
+          enum: [initiated, in-progress, completed, failed, timeout]
+        participants:
+          type: integer
+        currentPhase:
+          type: string
+        timeout:
+          type: integer
+        startTime:
+          type: string
+          format: date-time
+
+    ConsensusVoteRequest:
+      type: object
+      required: [agentId, vote]
+      properties:
+        agentId:
+          type: string
+        vote:
+          type: string
+          enum: [approve, reject, abstain]
+        selectedOption:
+          type: string
+        reasoning:
+          type: string
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+
+    VoteResponse:
+      type: object
+      properties:
+        voteId:
+          type: string
+        accepted:
+          type: boolean
+        timestamp:
+          type: string
+          format: date-time
+
+    ConsensusStatusResponse:
+      type: object
+      properties:
+        consensusId:
+          type: string
+        status:
+          type: string
+        result:
+          type: string
+          enum: [approved, rejected, failed, timeout]
+        selectedOption:
+          type: string
+        votes:
+          type: array
+          items:
+            type: object
+        quorumReached:
+          type: boolean
+        completedAt:
+          type: string
+          format: date-time
+
+    HeartbeatRequest:
+      type: object
+      required: [agentId, status, health]
+      properties:
+        agentId:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, busy, error, maintenance]
+        health:
+          type: string
+          enum: [healthy, degraded, unhealthy, unknown]
+        load:
+          type: number
+          minimum: 0
+          maximum: 1
+        currentTask:
+          type: string
+        capabilities:
+          type: object
+          properties:
+            available:
+              type: array
+              items:
+                type: string
+            busy:
+              type: array
+              items:
+                type: string
+        resources:
+          type: object
+          properties:
+            memoryUsage:
+              type: number
+            cpuUsage:
+              type: number
+            diskUsage:
+              type: number
+        lastActivity:
+          type: string
+          format: date-time
+        metadata:
+          type: object
+
+    HeartbeatResponse:
+      type: object
+      properties:
+        acknowledged:
+          type: boolean
+        nextHeartbeat:
+          type: string
+          format: date-time
+        systemStatus:
+          type: string
+          enum: [operational, degraded, maintenance, error]
+        instructions:
+          type: array
+          items:
+            type: object
+
+    AgentStatusOverview:
+      type: object
+      properties:
+        agents:
+          type: array
+          items:
+            type: object
+            properties:
+              agentId:
+                type: string
+              status:
+                type: string
+              health:
+                type: string
+              load:
+                type: number
+              lastHeartbeat:
+                type: string
+                format: date-time
+              currentTask:
+                type: string
+        summary:
+          type: object
+          properties:
+            totalAgents:
+              type: integer
+            active:
+              type: integer
+            busy:
+              type: integer
+            inactive:
+              type: integer
+            avgLoad:
+              type: number
+            healthyAgents:
+              type: integer
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        code:
+          type: integer
+        timestamp:
+          type: string
+          format: date-time
+
+  responses:
+    BadRequest:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Schema - SuperClaude/Claude-Flow</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .nav-breadcrumb {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .nav-breadcrumb a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        .schema-table {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        .schema-table h4 {
+            margin: 0 0 1rem 0;
+            color: #495057;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 0.5rem;
+        }
+        .sql-code {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.9rem;
+        }
+        .info-box {
+            background: #cff4fc;
+            border-left: 4px solid #0dcaf0;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+        .nav-footer {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-footer a {
+            color: #3498db;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border: 1px solid #3498db;
+            border-radius: 4px;
+        }
+        h1 { color: #2c3e50; }
+        h2 { color: #34495e; border-bottom: 2px solid #3498db; padding-bottom: 0.5rem; }
+        h3 { color: #495057; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        table th, table td {
+            border: 1px solid #dee2e6;
+            padding: 0.5rem;
+            text-align: left;
+        }
+        table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-breadcrumb">
+        🏠 <a href="../index.html">Documentation Home</a> / 
+        🏗️ <a href="#architecture">Architecture & Design</a> / 
+        🗄️ Database Schema
+    </div>
+
+    <div class="content">
+        <h1>🗄️ Database Schema Reference</h1>
+        <p><strong>Complete SQLite database structure for SuperClaude/Claude-Flow platform</strong></p>
+
+        <div class="info-box">
+            <strong>📊 Current Stats:</strong> 966+ entries across 12 tables, optimized for performance and cross-session intelligence.
+        </div>
+
+        <h2>🏗️ Schema Overview</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Table</th>
+                    <th>Purpose</th>
+                    <th>Key Features</th>
+                    <th>Relationships</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>memory_entries</strong></td>
+                    <td>Cross-session persistent memory</td>
+                    <td>TTL, namespacing, compression</td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td><strong>agents</strong></td>
+                    <td>Agent registry and state</td>
+                    <td>Type, capabilities, status</td>
+                    <td>→ tasks, performance_metrics</td>
+                </tr>
+                <tr>
+                    <td><strong>tasks</strong></td>
+                    <td>Task orchestration and tracking</td>
+                    <td>Priority, status, dependencies</td>
+                    <td>→ agents, task_results</td>
+                </tr>
+                <tr>
+                    <td><strong>swarm_topology</strong></td>
+                    <td>Network configuration</td>
+                    <td>Node relationships, strategies</td>
+                    <td>→ agents</td>
+                </tr>
+                <tr>
+                    <td><strong>neural_patterns</strong></td>
+                    <td>Learning and adaptation</td>
+                    <td>18 activation functions, SIMD</td>
+                    <td>→ agents</td>
+                </tr>
+                <tr>
+                    <td><strong>performance_metrics</strong></td>
+                    <td>System monitoring</td>
+                    <td>Response times, efficiency</td>
+                    <td>→ agents, tasks</td>
+                </tr>
+                <tr>
+                    <td><strong>audit_logs</strong></td>
+                    <td>Security and compliance</td>
+                    <td>Complete action tracking</td>
+                    <td>→ agents, tasks</td>
+                </tr>
+                <tr>
+                    <td><strong>session_state</strong></td>
+                    <td>Session persistence</td>
+                    <td>Context preservation</td>
+                    <td>→ memory_entries</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>📋 Core Tables</h2>
+
+        <div class="schema-table">
+            <h4>🧠 memory_entries</h4>
+            <div class="sql-code">
+CREATE TABLE memory_entries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    key TEXT NOT NULL,
+    value TEXT NOT NULL,
+    namespace TEXT DEFAULT 'default',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    expires_at TIMESTAMP,
+    access_count INTEGER DEFAULT 0,
+    compressed BOOLEAN DEFAULT 0,
+    metadata JSON
+);
+
+CREATE INDEX idx_memory_key_namespace ON memory_entries(key, namespace);
+CREATE INDEX idx_memory_expires ON memory_entries(expires_at);
+            </div>
+            <p><strong>Features:</strong> TTL expiration, automatic compression, namespacing for organization</p>
+        </div>
+
+        <div class="schema-table">
+            <h4>🤖 agents</h4>
+            <div class="sql-code">
+CREATE TABLE agents (
+    id TEXT PRIMARY KEY,
+    type TEXT NOT NULL,
+    status TEXT DEFAULT 'active',
+    capabilities JSON,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_active TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    config JSON,
+    performance_score REAL DEFAULT 0.0,
+    total_tasks INTEGER DEFAULT 0,
+    success_rate REAL DEFAULT 1.0
+);
+
+CREATE INDEX idx_agents_type ON agents(type);
+CREATE INDEX idx_agents_status ON agents(status);
+            </div>
+            <p><strong>Features:</strong> Performance tracking, capability management, status monitoring</p>
+        </div>
+
+        <div class="schema-table">
+            <h4>📋 tasks</h4>
+            <div class="sql-code">
+CREATE TABLE tasks (
+    id TEXT PRIMARY KEY,
+    type TEXT NOT NULL,
+    status TEXT DEFAULT 'pending',
+    priority INTEGER DEFAULT 5,
+    assigned_agent TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    started_at TIMESTAMP,
+    completed_at TIMESTAMP,
+    description TEXT,
+    input_data JSON,
+    dependencies JSON,
+    estimated_duration INTEGER,
+    actual_duration INTEGER,
+    FOREIGN KEY (assigned_agent) REFERENCES agents(id)
+);
+
+CREATE INDEX idx_tasks_status ON tasks(status);
+CREATE INDEX idx_tasks_priority ON tasks(priority);
+            </div>
+            <p><strong>Features:</strong> Dependency tracking, priority queuing, duration estimation</p>
+        </div>
+
+        <h2>🔧 Advanced Tables</h2>
+
+        <div class="schema-table">
+            <h4>🧠 neural_patterns</h4>
+            <div class="sql-code">
+CREATE TABLE neural_patterns (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    pattern_name TEXT NOT NULL,
+    pattern_type TEXT NOT NULL,
+    weights BLOB,
+    training_data JSON,
+    accuracy REAL DEFAULT 0.0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_trained TIMESTAMP,
+    activation_function TEXT DEFAULT 'relu',
+    training_algorithm TEXT DEFAULT 'adam',
+    use_simd BOOLEAN DEFAULT 1
+);
+
+CREATE INDEX idx_neural_type ON neural_patterns(pattern_type);
+            </div>
+            <p><strong>Features:</strong> 18 activation functions, 5 training algorithms, SIMD acceleration</p>
+        </div>
+
+        <div class="schema-table">
+            <h4>📊 performance_metrics</h4>
+            <div class="sql-code">
+CREATE TABLE performance_metrics (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    entity_type TEXT NOT NULL,
+    entity_id TEXT NOT NULL,
+    metric_name TEXT NOT NULL,
+    metric_value REAL NOT NULL,
+    recorded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    metadata JSON
+);
+
+CREATE INDEX idx_perf_entity ON performance_metrics(entity_type, entity_id);
+CREATE INDEX idx_perf_time ON performance_metrics(recorded_at);
+            </div>
+            <p><strong>Features:</strong> Time-series data, flexible entity tracking, metadata support</p>
+        </div>
+
+        <h2>🔒 Security & Compliance</h2>
+
+        <div class="schema-table">
+            <h4>📝 audit_logs</h4>
+            <div class="sql-code">
+CREATE TABLE audit_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    user_id TEXT,
+    action TEXT NOT NULL,
+    resource_type TEXT,
+    resource_id TEXT,
+    details JSON,
+    ip_address TEXT,
+    user_agent TEXT,
+    session_id TEXT
+);
+
+CREATE INDEX idx_audit_time ON audit_logs(timestamp);
+CREATE INDEX idx_audit_user ON audit_logs(user_id);
+            </div>
+            <p><strong>Features:</strong> Complete action tracking, compliance support, security monitoring</p>
+        </div>
+
+        <h2>⚡ Performance Optimizations</h2>
+
+        <div class="info-box">
+            <strong>🎯 Optimization Features:</strong>
+            <ul>
+                <li><strong>Smart Indexing:</strong> All foreign keys and frequent queries indexed</li>
+                <li><strong>JSON Support:</strong> Native JSON columns for flexible metadata</li>
+                <li><strong>Compression:</strong> Automatic data compression for large entries</li>
+                <li><strong>TTL Management:</strong> Automatic cleanup of expired data</li>
+                <li><strong>Connection Pooling:</strong> Optimized for concurrent access</li>
+            </ul>
+        </div>
+
+        <h2>🔧 Database Management</h2>
+
+        <p>Common operations and maintenance tasks:</p>
+
+        <div class="sql-code">
+-- View current database size and statistics
+SELECT 
+    (SELECT COUNT(*) FROM memory_entries) as memory_entries,
+    (SELECT COUNT(*) FROM agents) as agents,
+    (SELECT COUNT(*) FROM tasks) as tasks,
+    (SELECT COUNT(*) FROM neural_patterns) as neural_patterns;
+
+-- Cleanup expired entries
+DELETE FROM memory_entries WHERE expires_at < datetime('now');
+
+-- Performance analysis
+SELECT entity_type, AVG(metric_value) as avg_performance
+FROM performance_metrics 
+WHERE metric_name = 'response_time'
+GROUP BY entity_type;
+        </div>
+
+        <p>For complete database operations, see: <a href="sops-database.html">Database SOPs</a></p>
+    </div>
+
+    <div class="nav-footer">
+        <a href="system-architecture.html">← Previous: System Architecture</a>
+        <a href="agent-hierarchy.html">Next: Agent Hierarchy →</a>
+    </div>
+</body>
+</html>

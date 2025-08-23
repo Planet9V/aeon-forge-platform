@@ -1,0 +1,997 @@
+openapi: 3.0.3
+info:
+  title: SuperClaude/Claude-Flow Database Schema API
+  description: |
+    Comprehensive database schema and data management API for the
+    SuperClaude/Claude-Flow integration platform. This specification covers
+    12 core tables with relationships, indexes, and data access patterns.
+    
+    ## Database Architecture
+    - **Primary Storage**: SQLite with optimized indexes and triggers
+    - **Cross-Session Persistence**: Real-time audit logging and state management
+    - **Memory Management**: TTL-based expiration and automated cleanup
+    - **Performance**: Optimized queries with sub-100ms response times
+    - **Audit Trail**: Comprehensive activity logging and change tracking
+    
+    ## Core Tables (12)
+    1. **memory_entries** - Persistent memory storage with TTL
+    2. **agent_registry** - Agent lifecycle and metadata
+    3. **swarm_configurations** - Swarm topology and settings
+    4. **task_execution** - Task tracking and results
+    5. **neural_models** - Neural network model registry
+    6. **performance_metrics** - System performance data
+    7. **audit_log** - Comprehensive activity audit trail
+    8. **session_state** - Cross-session state management
+    9. **configuration** - System and user configuration
+    10. **workflow_definitions** - Workflow templates and patterns
+    11. **communication_log** - Agent communication history
+    12. **feature_flags** - Dynamic feature configuration
+    
+  version: 2.0.0
+  contact:
+    name: SuperClaude Support
+    url: https://github.com/ruvnet/claude-flow
+
+servers:
+  - url: http://localhost:8080/api/v2/database
+    description: Development database server
+  - url: https://api.supercloud.ai/v2/database
+    description: Production database server
+
+security:
+  - ApiKeyAuth: []
+  - BearerAuth: []
+
+tags:
+  - name: Memory Storage
+    description: Persistent memory entries with TTL and metadata
+  - name: Agent Registry
+    description: Agent lifecycle and metadata management
+  - name: Swarm Management
+    description: Swarm configuration and topology
+  - name: Task Tracking
+    description: Task execution and result management
+  - name: Neural Models
+    description: Neural network model registry
+  - name: Performance Data
+    description: System performance metrics storage
+  - name: Audit Trail
+    description: Comprehensive activity logging
+  - name: Session Management
+    description: Cross-session state persistence
+  - name: Configuration
+    description: System and user configuration management
+  - name: Workflow Management
+    description: Workflow definitions and templates
+  - name: Communication Logs
+    description: Agent communication history
+  - name: Feature Management
+    description: Dynamic feature flag configuration
+
+paths:
+  # Memory Storage (Primary Table)
+  /memory-entries:
+    get:
+      tags: [Memory Storage]
+      summary: Query memory entries with filtering and pagination
+      description: |
+        Retrieve memory entries from the primary storage table with advanced
+        filtering, pagination, and TTL awareness.
+        
+        **Table Schema**:
+        ```sql
+        CREATE TABLE memory_entries (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            key TEXT NOT NULL,
+            value TEXT NOT NULL,
+            namespace TEXT NOT NULL DEFAULT 'default',
+            metadata TEXT,
+            created_at INTEGER DEFAULT (strftime('%s', 'now')),
+            updated_at INTEGER DEFAULT (strftime('%s', 'now')),
+            accessed_at INTEGER DEFAULT (strftime('%s', 'now')),
+            access_count INTEGER DEFAULT 0,
+            ttl INTEGER,
+            expires_at INTEGER,
+            UNIQUE(key, namespace)
+        );
+        ```
+      operationId: queryMemoryEntries
+      parameters:
+        - name: namespace
+          in: query
+          description: Filter by namespace
+          schema:
+            type: string
+            default: "default"
+        - name: key
+          in: query
+          description: Specific key to retrieve
+          schema:
+            type: string
+        - name: keyPattern
+          in: query
+          description: SQL LIKE pattern for key matching
+          schema:
+            type: string
+        - name: expired
+          in: query
+          description: Include expired entries
+          schema:
+            type: boolean
+            default: false
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: sortBy
+          in: query
+          description: Sort field
+          schema:
+            type: string
+            enum: [created_at, updated_at, accessed_at, access_count]
+            default: updated_at
+        - name: sortOrder
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        '200':
+          description: Memory entries retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemoryEntriesResponse'
+              example:
+                entries:
+                  - id: 1
+                    key: "swarm_topology_mesh_001"
+                    value: "{\"agents\": 6, \"connections\": 15, \"status\": \"operational\"}"
+                    namespace: "swarm"
+                    metadata: "{\"version\": \"2.0\", \"created_by\": \"coordinator\"}"
+                    created_at: 1692800700
+                    updated_at: 1692800850
+                    accessed_at: 1692801200
+                    access_count: 23
+                    ttl: 3600
+                    expires_at: 1692804300
+                  - id: 2
+                    key: "neural_model_training_state"
+                    value: "{\"epoch\": 45, \"loss\": 0.023, \"accuracy\": 0.94}"
+                    namespace: "neural"
+                    created_at: 1692800800
+                    access_count: 156
+                total: 2
+                hasMore: false
+                namespace: "swarm"
+
+    post:
+      tags: [Memory Storage]
+      summary: Store or update memory entry
+      description: |
+        Store new memory entry or update existing one with automatic
+        TTL handling and metadata support.
+      operationId: storeMemoryEntry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemoryStoreRequest'
+            examples:
+              simpleEntry:
+                summary: Simple memory entry
+                value:
+                  key: "user_preferences"
+                  value: "{\"theme\": \"dark\", \"notifications\": true}"
+                  namespace: "user"
+              temporaryEntry:
+                summary: Entry with TTL
+                value:
+                  key: "session_token"
+                  value: "eyJhbGciOiJIUzI1NiIs..."
+                  namespace: "auth"
+                  ttl: 3600
+                  metadata: "{\"user_id\": \"user123\", \"role\": \"admin\"}"
+      responses:
+        '201':
+          description: Memory entry stored successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemoryStoreResponse'
+
+    delete:
+      tags: [Memory Storage]
+      summary: Delete memory entries
+      description: Delete memory entries by key, namespace, or batch operation
+      operationId: deleteMemoryEntries
+      parameters:
+        - name: key
+          in: query
+          description: Specific key to delete
+          schema:
+            type: string
+        - name: namespace
+          in: query
+          description: Delete all entries in namespace
+          schema:
+            type: string
+        - name: expired
+          in: query
+          description: Delete only expired entries
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Entries deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deletedCount:
+                    type: integer
+                  affectedNamespaces:
+                    type: array
+                    items:
+                      type: string
+
+  # Agent Registry
+  /agent-registry:
+    get:
+      tags: [Agent Registry]
+      summary: Query agent registry
+      description: |
+        Retrieve agent information from the registry with filtering and status tracking.
+        
+        **Table Schema**:
+        ```sql
+        CREATE TABLE agent_registry (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            agent_id TEXT UNIQUE NOT NULL,
+            agent_type TEXT NOT NULL,
+            agent_name TEXT,
+            capabilities TEXT, -- JSON array
+            status TEXT NOT NULL DEFAULT 'inactive',
+            swarm_id TEXT,
+            configuration TEXT, -- JSON object
+            performance_stats TEXT, -- JSON object
+            created_at INTEGER DEFAULT (strftime('%s', 'now')),
+            updated_at INTEGER DEFAULT (strftime('%s', 'now')),
+            last_activity INTEGER,
+            heartbeat_interval INTEGER DEFAULT 30,
+            next_heartbeat INTEGER
+        );
+        ```
+      operationId: queryAgentRegistry
+      parameters:
+        - name: agentType
+          in: query
+          description: Filter by agent type
+          schema:
+            type: string
+            enum: [researcher, coder, analyst, optimizer, coordinator, tester]
+        - name: status
+          in: query
+          description: Filter by status
+          schema:
+            type: string
+            enum: [active, inactive, busy, error, maintenance]
+        - name: swarmId
+          in: query
+          description: Filter by swarm ID
+          schema:
+            type: string
+        - name: includeStats
+          in: query
+          description: Include performance statistics
+          schema:
+            type: boolean
+            default: true
+      responses:
+        '200':
+          description: Agent registry data retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  agents:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AgentRegistryEntry'
+                  total:
+                    type: integer
+                  byType:
+                    type: object
+                    additionalProperties:
+                      type: integer
+                  byStatus:
+                    type: object
+                    additionalProperties:
+                      type: integer
+
+    post:
+      tags: [Agent Registry]
+      summary: Register new agent
+      description: Register new agent in the system registry
+      operationId: registerAgent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentRegistrationRequest'
+      responses:
+        '201':
+          description: Agent registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentRegistryEntry'
+
+  /agent-registry/{agentId}:
+    get:
+      tags: [Agent Registry]
+      summary: Get specific agent information
+      operationId: getAgentInfo
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+      responses:
+        '200':
+          description: Agent information retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentRegistryEntry'
+
+    put:
+      tags: [Agent Registry]
+      summary: Update agent information
+      operationId: updateAgentInfo
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentUpdateRequest'
+      responses:
+        '200':
+          description: Agent updated successfully
+
+    delete:
+      tags: [Agent Registry]
+      summary: Deregister agent
+      operationId: deregisterAgent
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+      responses:
+        '204':
+          description: Agent deregistered successfully
+
+  # Swarm Management
+  /swarm-configurations:
+    get:
+      tags: [Swarm Management]
+      summary: Query swarm configurations
+      description: |
+        Retrieve swarm configuration data with topology and performance information.
+        
+        **Table Schema**:
+        ```sql
+        CREATE TABLE swarm_configurations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            swarm_id TEXT UNIQUE NOT NULL,
+            topology TEXT NOT NULL,
+            max_agents INTEGER NOT NULL DEFAULT 5,
+            strategy TEXT NOT NULL DEFAULT 'balanced',
+            configuration TEXT, -- JSON object
+            status TEXT NOT NULL DEFAULT 'inactive',
+            active_agents INTEGER DEFAULT 0,
+            performance_metrics TEXT, -- JSON object
+            created_at INTEGER DEFAULT (strftime('%s', 'now')),
+            updated_at INTEGER DEFAULT (strftime('%s', 'now')),
+            last_activity INTEGER
+        );
+        ```
+      operationId: querySwarmConfigurations
+      responses:
+        '200':
+          description: Swarm configurations retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  swarms:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SwarmConfiguration'
+
+  # Task Tracking
+  /task-execution:
+    get:
+      tags: [Task Tracking]
+      summary: Query task execution records
+      description: |
+        Retrieve task execution data with filtering and status tracking.
+        
+        **Table Schema**:
+        ```sql
+        CREATE TABLE task_execution (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            task_id TEXT UNIQUE NOT NULL,
+            task_type TEXT NOT NULL,
+            description TEXT,
+            status TEXT NOT NULL DEFAULT 'pending',
+            priority TEXT DEFAULT 'medium',
+            assigned_agents TEXT, -- JSON array
+            swarm_id TEXT,
+            execution_strategy TEXT,
+            input_data TEXT, -- JSON object
+            output_data TEXT, -- JSON object
+            error_message TEXT,
+            created_at INTEGER DEFAULT (strftime('%s', 'now')),
+            started_at INTEGER,
+            completed_at INTEGER,
+            estimated_duration INTEGER,
+            actual_duration INTEGER,
+            resource_usage TEXT -- JSON object
+        );
+        ```
+      operationId: queryTaskExecution
+      parameters:
+        - name: status
+          in: query
+          description: Filter by task status
+          schema:
+            type: string
+            enum: [pending, running, completed, failed, cancelled]
+        - name: taskType
+          in: query
+          description: Filter by task type
+          schema:
+            type: string
+        - name: swarmId
+          in: query
+          description: Filter by swarm ID
+          schema:
+            type: string
+        - name: fromDate
+          in: query
+          description: Filter tasks from date (Unix timestamp)
+          schema:
+            type: integer
+        - name: toDate
+          in: query
+          description: Filter tasks to date (Unix timestamp)
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Task execution records retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tasks:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TaskExecutionRecord'
+
+  # Performance Metrics
+  /performance-metrics:
+    get:
+      tags: [Performance Data]
+      summary: Query performance metrics
+      description: |
+        Retrieve system performance metrics with time-based aggregation.
+        
+        **Table Schema**:
+        ```sql
+        CREATE TABLE performance_metrics (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            metric_type TEXT NOT NULL,
+            component TEXT NOT NULL,
+            metric_name TEXT NOT NULL,
+            metric_value REAL NOT NULL,
+            unit TEXT,
+            tags TEXT, -- JSON object
+            timestamp INTEGER DEFAULT (strftime('%s', 'now')),
+            aggregation_window INTEGER DEFAULT 60 -- seconds
+        );
+        ```
+      operationId: queryPerformanceMetrics
+      parameters:
+        - name: metricType
+          in: query
+          description: Type of metrics to retrieve
+          schema:
+            type: string
+            enum: [system, agent, neural, database, network]
+        - name: component
+          in: query
+          description: Specific component
+          schema:
+            type: string
+        - name: timeRange
+          in: query
+          description: Time range for metrics
+          schema:
+            type: string
+            enum: [1h, 24h, 7d, 30d]
+            default: 24h
+        - name: aggregation
+          in: query
+          description: Aggregation method
+          schema:
+            type: string
+            enum: [raw, avg, min, max, sum]
+            default: avg
+      responses:
+        '200':
+          description: Performance metrics retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PerformanceMetricsResponse'
+
+  # Audit Trail
+  /audit-log:
+    get:
+      tags: [Audit Trail]
+      summary: Query audit log entries
+      description: |
+        Retrieve comprehensive audit log with filtering and search capabilities.
+        
+        **Table Schema**:
+        ```sql
+        CREATE TABLE audit_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            event_id TEXT UNIQUE NOT NULL,
+            event_type TEXT NOT NULL,
+            action TEXT NOT NULL,
+            actor_type TEXT NOT NULL, -- user, agent, system
+            actor_id TEXT,
+            resource_type TEXT,
+            resource_id TEXT,
+            details TEXT, -- JSON object
+            context TEXT, -- JSON object
+            ip_address TEXT,
+            user_agent TEXT,
+            session_id TEXT,
+            correlation_id TEXT,
+            timestamp INTEGER DEFAULT (strftime('%s', 'now')),
+            severity TEXT DEFAULT 'info'
+        );
+        ```
+      operationId: queryAuditLog
+      parameters:
+        - name: eventType
+          in: query
+          description: Filter by event type
+          schema:
+            type: string
+        - name: action
+          in: query
+          description: Filter by action
+          schema:
+            type: string
+        - name: actorType
+          in: query
+          description: Filter by actor type
+          schema:
+            type: string
+            enum: [user, agent, system]
+        - name: severity
+          in: query
+          description: Filter by severity level
+          schema:
+            type: string
+            enum: [debug, info, warning, error, critical]
+        - name: fromTimestamp
+          in: query
+          description: Start timestamp for filtering
+          schema:
+            type: integer
+        - name: toTimestamp
+          in: query
+          description: End timestamp for filtering
+          schema:
+            type: integer
+        - name: correlationId
+          in: query
+          description: Filter by correlation ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Audit log entries retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AuditLogEntry'
+
+    post:
+      tags: [Audit Trail]
+      summary: Create audit log entry
+      description: Create new audit log entry for activity tracking
+      operationId: createAuditLogEntry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuditLogRequest'
+      responses:
+        '201':
+          description: Audit log entry created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLogEntry'
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    AgentId:
+      name: agentId
+      in: path
+      required: true
+      description: Unique agent identifier
+      schema:
+        type: string
+        pattern: '^agent_[a-zA-Z0-9_]+$'
+
+  schemas:
+    MemoryEntriesResponse:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/MemoryEntry'
+        total:
+          type: integer
+        hasMore:
+          type: boolean
+        namespace:
+          type: string
+
+    MemoryEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        key:
+          type: string
+        value:
+          type: string
+        namespace:
+          type: string
+        metadata:
+          type: string
+          nullable: true
+        created_at:
+          type: integer
+        updated_at:
+          type: integer
+        accessed_at:
+          type: integer
+        access_count:
+          type: integer
+        ttl:
+          type: integer
+          nullable: true
+        expires_at:
+          type: integer
+          nullable: true
+
+    MemoryStoreRequest:
+      type: object
+      required: [key, value]
+      properties:
+        key:
+          type: string
+          minLength: 1
+          maxLength: 255
+        value:
+          type: string
+          maxLength: 10485760
+        namespace:
+          type: string
+          default: "default"
+          maxLength: 100
+        metadata:
+          type: string
+          nullable: true
+          maxLength: 65535
+        ttl:
+          type: integer
+          minimum: 1
+
+    MemoryStoreResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        key:
+          type: string
+        namespace:
+          type: string
+        stored:
+          type: boolean
+        expiresAt:
+          type: integer
+          nullable: true
+        replaced:
+          type: boolean
+
+    AgentRegistryEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        agent_id:
+          type: string
+        agent_type:
+          type: string
+        agent_name:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [active, inactive, busy, error, maintenance]
+        swarm_id:
+          type: string
+        configuration:
+          type: object
+        performance_stats:
+          type: object
+        created_at:
+          type: integer
+        updated_at:
+          type: integer
+        last_activity:
+          type: integer
+        heartbeat_interval:
+          type: integer
+        next_heartbeat:
+          type: integer
+
+    AgentRegistrationRequest:
+      type: object
+      required: [agent_id, agent_type]
+      properties:
+        agent_id:
+          type: string
+        agent_type:
+          type: string
+          enum: [researcher, coder, analyst, optimizer, coordinator, tester]
+        agent_name:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        swarm_id:
+          type: string
+        configuration:
+          type: object
+
+    AgentUpdateRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [active, inactive, busy, error, maintenance]
+        configuration:
+          type: object
+        performance_stats:
+          type: object
+        last_activity:
+          type: integer
+
+    SwarmConfiguration:
+      type: object
+      properties:
+        id:
+          type: integer
+        swarm_id:
+          type: string
+        topology:
+          type: string
+          enum: [mesh, hierarchical, ring, star]
+        max_agents:
+          type: integer
+        strategy:
+          type: string
+          enum: [balanced, specialized, adaptive]
+        configuration:
+          type: object
+        status:
+          type: string
+          enum: [active, inactive, scaling, error]
+        active_agents:
+          type: integer
+        performance_metrics:
+          type: object
+        created_at:
+          type: integer
+        updated_at:
+          type: integer
+        last_activity:
+          type: integer
+
+    TaskExecutionRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        task_id:
+          type: string
+        task_type:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [pending, running, completed, failed, cancelled]
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        assigned_agents:
+          type: array
+          items:
+            type: string
+        swarm_id:
+          type: string
+        execution_strategy:
+          type: string
+        input_data:
+          type: object
+        output_data:
+          type: object
+        error_message:
+          type: string
+        created_at:
+          type: integer
+        started_at:
+          type: integer
+        completed_at:
+          type: integer
+        estimated_duration:
+          type: integer
+        actual_duration:
+          type: integer
+        resource_usage:
+          type: object
+
+    PerformanceMetricsResponse:
+      type: object
+      properties:
+        metrics:
+          type: array
+          items:
+            type: object
+            properties:
+              metric_type:
+                type: string
+              component:
+                type: string
+              metric_name:
+                type: string
+              metric_value:
+                type: number
+              unit:
+                type: string
+              tags:
+                type: object
+              timestamp:
+                type: integer
+        aggregation:
+          type: string
+        timeRange:
+          type: string
+        totalDataPoints:
+          type: integer
+
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        event_id:
+          type: string
+        event_type:
+          type: string
+        action:
+          type: string
+        actor_type:
+          type: string
+          enum: [user, agent, system]
+        actor_id:
+          type: string
+        resource_type:
+          type: string
+        resource_id:
+          type: string
+        details:
+          type: object
+        context:
+          type: object
+        ip_address:
+          type: string
+        user_agent:
+          type: string
+        session_id:
+          type: string
+        correlation_id:
+          type: string
+        timestamp:
+          type: integer
+        severity:
+          type: string
+          enum: [debug, info, warning, error, critical]
+
+    AuditLogRequest:
+      type: object
+      required: [event_type, action, actor_type]
+      properties:
+        event_type:
+          type: string
+        action:
+          type: string
+        actor_type:
+          type: string
+          enum: [user, agent, system]
+        actor_id:
+          type: string
+        resource_type:
+          type: string
+        resource_id:
+          type: string
+        details:
+          type: object
+        context:
+          type: object
+        session_id:
+          type: string
+        correlation_id:
+          type: string
+        severity:
+          type: string
+          enum: [debug, info, warning, error, critical]
+          default: info

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Architecture - SuperClaude/Claude-Flow</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .nav-breadcrumb {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .nav-breadcrumb a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        .architecture-diagram {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            font-family: monospace;
+        }
+        .layer {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 1rem;
+            margin: 1rem 0;
+            position: relative;
+        }
+        .layer h4 {
+            margin: 0 0 1rem 0;
+            color: #495057;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 0.5rem;
+        }
+        .component {
+            display: inline-block;
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 4px;
+            padding: 0.5rem 1rem;
+            margin: 0.25rem;
+            font-size: 0.9rem;
+        }
+        .component.critical {
+            background: #ffebee;
+            border-color: #f44336;
+        }
+        .component.optional {
+            background: #f3e5f5;
+            border-color: #9c27b0;
+        }
+        .info-box {
+            background: #cff4fc;
+            border-left: 4px solid #0dcaf0;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+        .nav-footer {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-footer a {
+            color: #3498db;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border: 1px solid #3498db;
+            border-radius: 4px;
+        }
+        h1 { color: #2c3e50; }
+        h2 { color: #34495e; border-bottom: 2px solid #3498db; padding-bottom: 0.5rem; }
+        h3 { color: #495057; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        table th, table td {
+            border: 1px solid #dee2e6;
+            padding: 0.75rem;
+            text-align: left;
+        }
+        table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-breadcrumb">
+        🏠 <a href="../index.html">Documentation Home</a> / 
+        🏗️ <a href="#architecture">Architecture & Design</a> / 
+        🏛️ System Architecture
+    </div>
+
+    <div class="content">
+        <h1>🏛️ System Architecture</h1>
+        <p><strong>Understanding the SuperClaude/Claude-Flow Integration Platform</strong></p>
+
+        <div class="info-box">
+            <strong>Architecture Overview:</strong> A distributed AI-powered development platform with hierarchical agent systems, persistent memory, and MCP service integration.
+        </div>
+
+        <h2>🎯 High-Level Architecture</h2>
+
+        <div class="architecture-diagram">
+            <div style="font-weight: bold; margin-bottom: 1rem;">SuperClaude/Claude-Flow Platform Architecture</div>
+            
+            <div class="layer">
+                <h4>🌐 Presentation Layer</h4>
+                <div class="component">Claude Code CLI</div>
+                <div class="component">Web Interface</div>
+                <div class="component">REST API</div>
+                <div class="component">WebSocket Events</div>
+            </div>
+
+            <div class="layer">
+                <h4>🧠 Orchestration Layer</h4>
+                <div class="component critical">SuperClaude Framework</div>
+                <div class="component critical">Agent Manager</div>
+                <div class="component">Task Orchestrator</div>
+                <div class="component">MCP Coordinator</div>
+            </div>
+
+            <div class="layer">
+                <h4>🤖 Agent Layer</h4>
+                <div class="component">Researcher Agents</div>
+                <div class="component">Coder Agents</div>
+                <div class="component">Reviewer Agents</div>
+                <div class="component">Specialist Agents</div>
+            </div>
+
+            <div class="layer">
+                <h4>🔧 Service Layer</h4>
+                <div class="component">Memory Manager</div>
+                <div class="component">Neural Networks</div>
+                <div class="component">Performance Monitor</div>
+                <div class="component optional">MCP Services</div>
+            </div>
+
+            <div class="layer">
+                <h4>🗄️ Data Layer</h4>
+                <div class="component critical">SQLite Database</div>
+                <div class="component optional">Neo4j Graph DB</div>
+                <div class="component">File System</div>
+                <div class="component">Backup Storage</div>
+            </div>
+        </div>
+
+        <h2>📊 Core Components</h2>
+
+        <h3>🧠 SuperClaude Framework Core</h3>
+        <p>Central orchestration system managing AI agents, memory, and task coordination.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Component</th>
+                    <th>Purpose</th>
+                    <th>Dependencies</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Agent Manager</strong></td>
+                    <td>Spawn, manage, and coordinate AI agents</td>
+                    <td>Memory Manager, Task Queue</td>
+                    <td>✅ Critical</td>
+                </tr>
+                <tr>
+                    <td><strong>Memory Manager</strong></td>
+                    <td>Persistent cross-session memory</td>
+                    <td>SQLite Database</td>
+                    <td>✅ Critical</td>
+                </tr>
+                <tr>
+                    <td><strong>Task Orchestrator</strong></td>
+                    <td>Coordinate complex multi-step tasks</td>
+                    <td>Agent Manager, Performance Monitor</td>
+                    <td>✅ Critical</td>
+                </tr>
+                <tr>
+                    <td><strong>MCP Coordinator</strong></td>
+                    <td>Manage external service integrations</td>
+                    <td>Network, Service Registry</td>
+                    <td>🔄 Optional</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>🤖 Agent Hierarchy</h3>
+        <p>Specialized AI agents for different development tasks.</p>
+
+        <div class="info-box">
+            <strong>Agent Types:</strong>
+            <ul>
+                <li><strong>Core Agents:</strong> researcher, coder, reviewer, tester, planner, architect</li>
+                <li><strong>Specialist Agents:</strong> security, performance, frontend, backend, devops</li>
+                <li><strong>Support Agents:</strong> monitor, coordinator, optimizer, documenter</li>
+            </ul>
+        </div>
+
+        <p>See detailed agent specifications: <a href="agent-hierarchy.html">Agent Hierarchy Guide</a></p>
+
+        <h3>🗄️ Database Architecture</h3>
+        <p>Multi-database approach for different data types and use cases.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Database</th>
+                    <th>Purpose</th>
+                    <th>Data Types</th>
+                    <th>Performance</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>SQLite (Primary)</strong></td>
+                    <td>Agent memory, performance metrics, audit logs</td>
+                    <td>Structured data, time series</td>
+                    <td>High (embedded)</td>
+                </tr>
+                <tr>
+                    <td><strong>Neo4j (Optional)</strong></td>
+                    <td>Knowledge graphs, relationship mapping</td>
+                    <td>Graph data, relationships</td>
+                    <td>Medium (network)</td>
+                </tr>
+                <tr>
+                    <td><strong>File System</strong></td>
+                    <td>Backups, logs, temporary data</td>
+                    <td>Files, archives, media</td>
+                    <td>Variable</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p>Detailed database schema: <a href="database-schema.html">Database Schema Reference</a></p>
+
+        <h2>🔗 Integration Points</h2>
+
+        <h3>🌐 MCP Service Integration</h3>
+        <p>External service connections for enhanced capabilities.</p>
+
+        <div class="layer">
+            <h4>Available MCP Services</h4>
+            <div class="component">Context7 (Documentation)</div>
+            <div class="component">Sequential (Complex Analysis)</div>
+            <div class="component">Playwright (Browser Testing)</div>
+            <div class="component">Perplexity (Research)</div>
+            <div class="component optional">Custom Services</div>
+        </div>
+
+        <p>Integration details: <a href="mcp-integration.html">MCP Integration Guide</a></p>
+
+        <h3>🔌 API Interface</h3>
+        <p>RESTful API for external system integration.</p>
+
+        <div class="info-box">
+            <strong>API Endpoints:</strong>
+            <ul>
+                <li><code>/api/agents</code> - Agent management</li>
+                <li><code>/api/tasks</code> - Task orchestration</li>
+                <li><code>/api/memory</code> - Memory operations</li>
+                <li><code>/api/health</code> - System health</li>
+                <li><code>/api/metrics</code> - Performance data</li>
+            </ul>
+        </div>
+
+        <p>Complete API documentation: <a href="api-reference.html">API Reference</a></p>
+
+        <h2>⚡ Performance Characteristics</h2>
+
+        <h3>📊 System Metrics</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>Target</th>
+                    <th>Typical</th>
+                    <th>Maximum</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Agent Spawn Time</td>
+                    <td>&lt; 2ms</td>
+                    <td>1.2ms</td>
+                    <td>5ms</td>
+                </tr>
+                <tr>
+                    <td>Memory Usage</td>
+                    <td>&lt; 100MB</td>
+                    <td>48MB</td>
+                    <td>200MB</td>
+                </tr>
+                <tr>
+                    <td>Task Response Time</td>
+                    <td>&lt; 500ms</td>
+                    <td>250ms</td>
+                    <td>2000ms</td>
+                </tr>
+                <tr>
+                    <td>Database Query Time</td>
+                    <td>&lt; 50ms</td>
+                    <td>15ms</td>
+                    <td>200ms</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>🎯 Scalability Limits</h3>
+        <ul>
+            <li><strong>Concurrent Agents:</strong> 50 (recommended: 10-20)</li>
+            <li><strong>Memory Entries:</strong> 1M+ (tested: 100K+)</li>
+            <li><strong>Concurrent Tasks:</strong> 100 (recommended: 20)</li>
+            <li><strong>Database Size:</strong> 10GB+ (typical: 100MB)</li>
+        </ul>
+
+        <div class="warning-box">
+            <strong>Performance Note:</strong> Performance varies significantly with hardware specifications, network latency, and concurrent usage patterns. Monitor system metrics regularly.
+        </div>
+
+        <h2>🔒 Security Architecture</h2>
+
+        <h3>🛡️ Security Layers</h3>
+        <ol>
+            <li><strong>Network Security:</strong> HTTPS, firewall rules, port isolation</li>
+            <li><strong>Authentication:</strong> API keys, token validation, session management</li>
+            <li><strong>Authorization:</strong> Role-based access control (RBAC)</li>
+            <li><strong>Data Protection:</strong> Encryption at rest and in transit</li>
+            <li><strong>Audit Logging:</strong> Complete audit trail for all operations</li>
+        </ol>
+
+        <p>Detailed security information: <a href="security-overview.html">Security Overview</a></p>
+
+        <h2>🔄 Deployment Patterns</h2>
+
+        <h3>🌱 Greenfield Deployment</h3>
+        <p>New project deployment with complete system setup.</p>
+        <p>→ <a href="greenfield-deployment.html">Greenfield Deployment Guide</a></p>
+
+        <h3>🔧 Brownfield Integration</h3>
+        <p>Integration with existing systems and workflows.</p>
+        <p>→ <a href="brownfield-integration.html">Brownfield Integration Guide</a></p>
+
+        <h3>🐳 Container Deployment</h3>
+        <p>Docker-based deployment for scalability and isolation.</p>
+        <p>→ <a href="docker-deployment.html">Docker Deployment Guide</a></p>
+
+        <div class="info-box">
+            <strong>💡 Architecture Tips:</strong>
+            <ul>
+                <li>Start with minimal agent count and scale based on needs</li>
+                <li>Monitor memory usage patterns to optimize performance</li>
+                <li>Use MCP services for enhanced capabilities when available</li>
+                <li>Implement proper backup strategies for production deployments</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="nav-footer">
+        <a href="quick-start.html">← Previous: Quick Start Guide</a>
+        <a href="database-schema.html">Next: Database Schema →</a>
+    </div>
+</body>
+</html>

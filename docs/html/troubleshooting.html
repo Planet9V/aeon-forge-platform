@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Troubleshooting Guide - SuperClaude/Claude-Flow</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .nav-breadcrumb {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .nav-breadcrumb a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        .issue-category {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        .issue-category h4 {
+            margin: 0 0 1rem 0;
+            color: #495057;
+            border-bottom: 2px solid #dc3545;
+            padding-bottom: 0.5rem;
+        }
+        .issue {
+            background: white;
+            border-left: 4px solid #dc3545;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+        .solution {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Consolas', monospace;
+            margin: 0.5rem 0;
+        }
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+        .info-box {
+            background: #cff4fc;
+            border-left: 4px solid #0dcaf0;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+        .nav-footer {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-footer a {
+            color: #3498db;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border: 1px solid #3498db;
+            border-radius: 4px;
+        }
+        h1 { color: #2c3e50; }
+        h2 { color: #34495e; border-bottom: 2px solid #3498db; padding-bottom: 0.5rem; }
+        h3 { color: #495057; }
+        .severity { 
+            display: inline-block; 
+            padding: 0.2rem 0.5rem; 
+            border-radius: 4px; 
+            font-size: 0.8rem; 
+            font-weight: bold; 
+        }
+        .critical { background: #f8d7da; color: #721c24; }
+        .high { background: #fff3cd; color: #856404; }
+        .medium { background: #cff4fc; color: #055160; }
+        .low { background: #d4edda; color: #155724; }
+    </style>
+</head>
+<body>
+    <div class="nav-breadcrumb">
+        🏠 <a href="../index.html">Documentation Home</a> / 
+        🛠️ <a href="#support">Support & Help</a> / 
+        🔧 Troubleshooting Guide
+    </div>
+
+    <div class="content">
+        <h1>🔧 Troubleshooting Guide</h1>
+        <p><strong>Comprehensive solutions for common SuperClaude/Claude-Flow issues</strong></p>
+
+        <div class="info-box">
+            <strong>🆘 Emergency Support:</strong> For critical production issues, use <code>npx claude-flow emergency --issue "[description]"</code> for immediate escalation.
+        </div>
+
+        <h2>🚨 Installation & Setup Issues</h2>
+
+        <div class="issue-category">
+            <h4>📦 Package Installation Problems</h4>
+            
+            <div class="issue">
+                <span class="severity critical">CRITICAL</span>
+                <strong>Issue:</strong> "Module 'claude-flow' not found"
+                <div class="solution">
+                    <strong>Solution:</strong>
+                    <div class="code-block">
+# Clear npm cache and reinstall
+npm cache clean --force
+rm -rf node_modules package-lock.json
+npm install claude-flow@alpha
+
+# Verify installation
+npx claude-flow --version
+                    </div>
+                </div>
+            </div>
+
+            <div class="issue">
+                <span class="severity high">HIGH</span>
+                <strong>Issue:</strong> "Node.js version incompatibility"
+                <div class="solution">
+                    <strong>Solution:</strong>
+                    <div class="code-block">
+# Check Node.js version (requires 18+)
+node --version
+
+# Install/update Node.js using nvm
+nvm install 18
+nvm use 18
+
+# Or direct download from nodejs.org
+                    </div>
+                </div>
+            </div>
+
+            <div class="issue">
+                <span class="severity medium">MEDIUM</span>
+                <strong>Issue:</strong> "Permission denied during installation"
+                <div class="solution">
+                    <strong>Solution:</strong>
+                    <div class="code-block">
+# Fix npm permissions
+sudo chown -R $USER ~/.npm
+npm config set prefix ~/.npm-global
+
+# Or use npx without global install
+npx claude-flow@alpha init
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2>⚙️ Configuration Issues</h2>
+
+        <div class="issue-category">
+            <h4>🔧 System Configuration</h4>
+            
+            <div class="issue">
+                <span class="severity critical">CRITICAL</span>
+                <strong>Issue:</strong> "Database initialization failed"
+                <div class="solution">
+                    <strong>Solution:</strong>
+                    <div class="code-block">
+# Check disk space and permissions
+df -h
+ls -la ~/.swarm/
+
+# Repair database
+npx claude-flow db repair
+
+# Reinitialize if needed
+rm ~/.swarm/memory.db
+npx claude-flow init --force
+                    </div>
+                </div>
+            </div>
+
+            <div class="issue">
+                <span class="severity high">HIGH</span>
+                <strong>Issue:</strong> "Port conflicts (7474, 9000, 5432)"
+                <div class="solution">
+                    <strong>Solution:</strong>
+                    <div class="code-block">
+# Check port usage
+lsof -i :7474 -i :9000 -i :5432
+
+# Kill conflicting processes
+kill -9 $(lsof -t -i:7474)
+
+# Or configure different ports
+npx claude-flow config --port 7475 --neo4j-port 7687
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2>🤖 Agent & Swarm Issues</h2>
+
+        <div class="issue-category">
+            <h4>👥 Agent Management</h4>
+            
+            <div class="issue">
+                <span class="severity high">HIGH</span>
+                <strong>Issue:</strong> "Agents not responding or timing out"
+                <div class="solution">
+                    <strong>Solution:</strong>
+                    <div class="code-block">
+# Check agent status
+npx claude-flow agent list --status
+
+# Restart unresponsive agents
+npx claude-flow agent restart --type coder
+
+# Check system resources
+npx claude-flow system health --detailed
+                    </div>
+                </div>
+            </div>
+
+            <div class="issue">
+                <span class="severity medium">MEDIUM</span>
+                <strong>Issue:</strong> "Swarm initialization fails"
+                <div class="solution">
+                    <strong>Solution:</strong>
+                    <div class="code-block">
+# Clear existing swarm state
+npx claude-flow swarm destroy --force
+
+# Reinitialize with safe mode
+npx claude-flow swarm init --topology mesh --safe-mode
+
+# Verify initialization
+npx claude-flow swarm status
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2>🔗 MCP Server Issues</h2>
+
+        <div class="issue-category">
+            <h4>🌐 External Service Integration</h4>
+            
+            <div class="issue">
+                <span class="severity high">HIGH</span>
+                <strong>Issue:</strong> "MCP server connection failures"
+                <div class="solution">
+                    <strong>Solution:</strong>
+                    <div class="code-block">
+# Check MCP server status
+npx claude-flow mcp status
+
+# Restart failed servers
+npx claude-flow mcp restart --server perplexity
+
+# Test connectivity
+npx claude-flow mcp test --all
+                    </div>
+                </div>
+            </div>
+
+            <div class="issue">
+                <span class="severity medium">MEDIUM</span>
+                <strong>Issue:</strong> "Perplexity API rate limits"
+                <div class="solution">
+                    <strong>Solution:</strong>
+                    <div class="code-block">
+# Check API usage
+npx claude-flow mcp usage --server perplexity
+
+# Implement rate limiting
+npx claude-flow config --perplexity-rate-limit 10
+
+# Use alternative research methods
+npx claude-flow research --fallback websearch
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2>⚡ Performance Issues</h2>
+
+        <div class="issue-category">
+            <h4>📊 System Performance</h4>
+            
+            <div class="issue">
+                <span class="severity high">HIGH</span>
+                <strong>Issue:</strong> "High memory usage (>500MB)"
+                <div class="solution">
+                    <strong>Solution:</strong>
+                    <div class="code-block">
+# Check memory usage
+npx claude-flow system memory --detailed
+
+# Clear memory cache
+npx claude-flow memory clear --expired
+
+# Optimize agent count
+npx claude-flow agent scale --target 6
+                    </div>
+                </div>
+            </div>
+
+            <div class="issue">
+                <span class="severity medium">MEDIUM</span>
+                <strong>Issue:</strong> "Slow response times (>2s)"
+                <div class="solution">
+                    <strong>Solution:</strong>
+                    <div class="code-block">
+# Analyze performance bottlenecks
+npx claude-flow benchmark run --profile
+
+# Enable caching
+npx claude-flow config --enable-cache --cache-size 100MB
+
+# Optimize database
+npx claude-flow db optimize
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2>🛡️ Security & Authentication</h2>
+
+        <div class="issue-category">
+            <h4>🔒 Security Problems</h4>
+            
+            <div class="issue">
+                <span class="severity critical">CRITICAL</span>
+                <strong>Issue:</strong> "Unauthorized access attempts"
+                <div class="solution">
+                    <strong>Solution:</strong>
+                    <div class="code-block">
+# Check audit logs
+npx claude-flow audit logs --last 24h
+
+# Reset API keys
+npx claude-flow auth reset --force
+
+# Enable additional security
+npx claude-flow config --enable-2fa --ip-whitelist
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2>🔄 Recovery Procedures</h2>
+
+        <div class="warning">
+            <strong>⚠️ Emergency Recovery:</strong>
+            <div class="code-block">
+# Complete system reset (DESTRUCTIVE)
+npx claude-flow emergency reset --confirm
+
+# Restore from backup
+npx claude-flow restore --backup latest
+
+# Validate system integrity
+npx claude-flow validate --comprehensive
+            </div>
+        </div>
+
+        <h2>📞 Getting Additional Help</h2>
+
+        <div class="info-box">
+            <strong>📞 Support Channels:</strong>
+            <ul>
+                <li>🔧 <a href="faq.html">FAQ</a> - Frequently asked questions</li>
+                <li>💬 <a href="#community">Community Forum</a> - Community support</li>
+                <li>📖 <a href="system-logs.html">System Logs</a> - Log analysis guide</li>
+                <li>🆘 <a href="support-procedures.html">Emergency Support</a> - Critical issue escalation</li>
+            </ul>
+        </div>
+
+        <h2>📋 System Health Checklist</h2>
+
+        <div class="code-block">
+# Complete system health check
+npx claude-flow health check --comprehensive
+
+# Expected output:
+# ✅ Database: Operational (966+ entries)
+# ✅ Agents: 6/6 active
+# ✅ MCP Servers: 5/5 connected
+# ✅ Memory: 48MB/500MB (9.6%)
+# ✅ Performance: 2.8x baseline
+# 🎯 Overall: 96.6% operational
+        </div>
+    </div>
+
+    <div class="nav-footer">
+        <a href="performance-monitoring.html">← Previous: Performance</a>
+        <a href="faq.html">Next: FAQ →</a>
+    </div>
+</body>
+</html>

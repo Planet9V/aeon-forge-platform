@@ -1,0 +1,884 @@
+openapi: 3.0.3
+info:
+  title: MCP Extensions API - SuperClaude/Claude-Flow
+  description: |
+    Extended MCP (Model Context Protocol) server integration APIs for the
+    SuperClaude/Claude-Flow platform. This specification covers the complete
+    set of 15 ruv-swarm tools, Perplexity integration, Context7 documentation
+    services, and specialized communication protocols.
+    
+    ## MCP Server Capabilities
+    - **ruv-swarm**: 15 specialized tools for swarm coordination and management
+    - **Perplexity**: 3 AI models (search, reasoning, deep research)
+    - **Context7**: Library documentation and code pattern services
+    - **Sequential**: Multi-step reasoning and complex analysis
+    - **Playwright**: Browser automation and testing
+    - **GitHub**: Repository management and integration
+    
+  version: 2.0.0
+  contact:
+    name: SuperClaude Support
+    url: https://github.com/ruvnet/claude-flow
+
+servers:
+  - url: http://localhost:8080/api/v2/mcp
+    description: Development MCP server
+  - url: https://api.supercloud.ai/v2/mcp
+    description: Production MCP server
+
+security:
+  - ApiKeyAuth: []
+  - BearerAuth: []
+
+tags:
+  - name: Ruv-Swarm Tools
+    description: Complete ruv-swarm tool integration (15 tools)
+  - name: Perplexity Integration
+    description: Perplexity AI model integration
+  - name: Context7 Services
+    description: Library documentation and code patterns
+  - name: Sequential Processing
+    description: Multi-step reasoning and analysis
+  - name: Playwright Automation
+    description: Browser automation and testing
+  - name: GitHub Integration
+    description: Repository and workflow management
+
+paths:
+  # Ruv-Swarm Complete Tool Set (15 tools)
+  /ruv-swarm/swarm/init:
+    post:
+      tags: [Ruv-Swarm Tools]
+      summary: Initialize swarm with topology (NO TIMEOUT)
+      description: |
+        Initialize a new swarm with specified topology and configuration.
+        This is a NO TIMEOUT operation with unlimited execution time.
+      operationId: ruvSwarmInit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [topology]
+              properties:
+                topology:
+                  type: string
+                  enum: [mesh, hierarchical, ring, star]
+                maxAgents:
+                  type: integer
+                  minimum: 1
+                  maximum: 100
+                  default: 5
+                strategy:
+                  type: string
+                  enum: [balanced, specialized, adaptive]
+                  default: balanced
+            example:
+              topology: "mesh"
+              maxAgents: 8
+              strategy: "adaptive"
+      responses:
+        '201':
+          description: Swarm initialized successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  swarmId:
+                    type: string
+                  topology:
+                    type: string
+                  status:
+                    type: string
+                  agents:
+                    type: array
+                    items:
+                      type: object
+              example:
+                swarmId: "swarm_mesh_20250823_170145"
+                topology: "mesh"
+                status: "initialized"
+                agents: []
+
+  /ruv-swarm/swarm/monitor:
+    get:
+      tags: [Ruv-Swarm Tools]
+      summary: Monitor swarm activity in real-time (NO TIMEOUT)
+      description: Real-time swarm monitoring with configurable intervals
+      operationId: ruvSwarmMonitor
+      parameters:
+        - name: duration
+          in: query
+          description: Monitoring duration in seconds
+          schema:
+            type: number
+            default: 10
+        - name: interval
+          in: query
+          description: Update interval in seconds
+          schema:
+            type: number
+            default: 1
+      responses:
+        '200':
+          description: Real-time monitoring data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  monitoringId:
+                    type: string
+                  duration:
+                    type: number
+                  interval:
+                    type: number
+                  data:
+                    type: array
+                    items:
+                      type: object
+
+  /ruv-swarm/daa/init:
+    post:
+      tags: [Ruv-Swarm Tools]
+      summary: Initialize DAA (Decentralized Autonomous Agents) service
+      description: Initialize decentralized autonomous agent system
+      operationId: ruvSwarmDaaInit
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enableCoordination:
+                  type: boolean
+                enableLearning:
+                  type: boolean
+                persistenceMode:
+                  type: string
+                  enum: [auto, memory, disk]
+            example:
+              enableCoordination: true
+              enableLearning: true
+              persistenceMode: "auto"
+      responses:
+        '201':
+          description: DAA service initialized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  daaId:
+                    type: string
+                  status:
+                    type: string
+                  capabilities:
+                    type: array
+                    items:
+                      type: string
+
+  /ruv-swarm/daa/agent/create:
+    post:
+      tags: [Ruv-Swarm Tools]
+      summary: Create autonomous agent with DAA capabilities
+      description: Create decentralized autonomous agent with specific capabilities
+      operationId: ruvSwarmDaaAgentCreate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id:
+                  type: string
+                capabilities:
+                  type: array
+                  items:
+                    type: string
+                cognitivePattern:
+                  type: string
+                  enum: [convergent, divergent, lateral, systems, critical, adaptive]
+                enableMemory:
+                  type: boolean
+                learningRate:
+                  type: number
+                  minimum: 0
+                  maximum: 1
+            example:
+              id: "autonomous-agent-001"
+              capabilities: ["analysis", "decision-making", "learning"]
+              cognitivePattern: "adaptive"
+              enableMemory: true
+              learningRate: 0.01
+      responses:
+        '201':
+          description: Autonomous agent created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  agentId:
+                    type: string
+                  status:
+                    type: string
+                  capabilities:
+                    type: array
+                    items:
+                      type: string
+                  cognitivePattern:
+                    type: string
+
+  /ruv-swarm/daa/workflow/create:
+    post:
+      tags: [Ruv-Swarm Tools]
+      summary: Create autonomous workflow with DAA coordination
+      description: Create workflow with decentralized autonomous coordination
+      operationId: ruvSwarmDaaWorkflowCreate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, name]
+              properties:
+                id:
+                  type: string
+                name:
+                  type: string
+                steps:
+                  type: array
+                  items:
+                    type: object
+                dependencies:
+                  type: object
+                strategy:
+                  type: string
+                  enum: [parallel, sequential, adaptive]
+            example:
+              id: "workflow-001"
+              name: "Autonomous Data Processing"
+              steps: []
+              strategy: "adaptive"
+      responses:
+        '201':
+          description: Autonomous workflow created
+
+  # Perplexity Integration (3 AI Models)
+  /perplexity/search:
+    post:
+      tags: [Perplexity Integration]
+      summary: Quick search using Perplexity Sonar Pro
+      description: |
+        Simple queries and basic information lookup using Perplexity's
+        Sonar Pro model. Best for straightforward questions.
+      operationId: perplexitySearch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query]
+              properties:
+                query:
+                  type: string
+                  description: Search query or question
+                force_model:
+                  type: boolean
+                  default: false
+                  description: Force using this model even if query seems complex
+            example:
+              query: "What are the latest TypeScript features in 2025?"
+              force_model: false
+      responses:
+        '200':
+          description: Search completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  query:
+                    type: string
+                  model:
+                    type: string
+                  response:
+                    type: string
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                  processingTime:
+                    type: number
+              example:
+                query: "What are the latest TypeScript features in 2025?"
+                model: "sonar-pro"
+                response: "TypeScript 5.4 and 5.5 introduced several new features..."
+                sources: []
+                processingTime: 2.3
+
+  /perplexity/reason:
+    post:
+      tags: [Perplexity Integration]
+      summary: Complex reasoning using Sonar Reasoning Pro
+      description: |
+        Multi-step tasks and complex problem-solving using Perplexity's
+        Sonar Reasoning Pro model. Best for explanations and analysis.
+      operationId: perplexityReason
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query]
+              properties:
+                query:
+                  type: string
+                  description: Complex query or task to reason about
+                force_model:
+                  type: boolean
+                  default: false
+            example:
+              query: "Explain the trade-offs between microservices and monolithic architecture"
+      responses:
+        '200':
+          description: Reasoning completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  query:
+                    type: string
+                  model:
+                    type: string
+                  reasoning:
+                    type: string
+                  analysis:
+                    type: object
+                  processingTime:
+                    type: number
+
+  /perplexity/deep-research:
+    post:
+      tags: [Perplexity Integration]
+      summary: Deep research using Sonar Deep Research
+      description: |
+        Comprehensive research and detailed reports using Perplexity's
+        Sonar Deep Research model. Best for thorough investigation.
+      operationId: perplexityDeepResearch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query]
+              properties:
+                query:
+                  type: string
+                  description: Research topic or question to investigate
+                focus_areas:
+                  type: array
+                  items:
+                    type: string
+                  description: Specific aspects or areas to focus on
+                force_model:
+                  type: boolean
+                  default: false
+            example:
+              query: "AI safety and alignment in large language models"
+              focus_areas: ["technical approaches", "governance", "ethical implications"]
+      responses:
+        '200':
+          description: Deep research completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  query:
+                    type: string
+                  model:
+                    type: string
+                  research:
+                    type: string
+                  findings:
+                    type: array
+                    items:
+                      type: object
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                  processingTime:
+                    type: number
+
+  # Context7 Services
+  /context7/resolve-library-id:
+    post:
+      tags: [Context7 Services]
+      summary: Resolve package name to Context7-compatible library ID
+      description: |
+        Convert package/product names to Context7-compatible library IDs.
+        Must be called before get-library-docs unless user provides explicit ID.
+      operationId: context7ResolveLibraryId
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [libraryName]
+              properties:
+                libraryName:
+                  type: string
+                  description: Library name to search for
+            example:
+              libraryName: "react"
+      responses:
+        '200':
+          description: Library ID resolved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  libraryName:
+                    type: string
+                  matchedLibraries:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        trustScore:
+                          type: number
+                  selectedLibraryId:
+                    type: string
+                  confidence:
+                    type: number
+              example:
+                libraryName: "react"
+                selectedLibraryId: "/facebook/react"
+                confidence: 0.95
+
+  /context7/get-library-docs:
+    post:
+      tags: [Context7 Services]
+      summary: Fetch library documentation
+      description: |
+        Retrieve up-to-date documentation for a library using Context7-compatible ID.
+        Requires library ID from resolve-library-id unless explicitly provided.
+      operationId: context7GetLibraryDocs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [context7CompatibleLibraryID]
+              properties:
+                context7CompatibleLibraryID:
+                  type: string
+                  description: Context7-compatible library ID
+                tokens:
+                  type: number
+                  default: 10000
+                  description: Maximum tokens of documentation to retrieve
+                topic:
+                  type: string
+                  description: Topic to focus documentation on
+            example:
+              context7CompatibleLibraryID: "/facebook/react"
+              tokens: 15000
+              topic: "hooks"
+      responses:
+        '200':
+          description: Library documentation retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  libraryId:
+                    type: string
+                  documentation:
+                    type: string
+                  tokensUsed:
+                    type: number
+                  sections:
+                    type: array
+                    items:
+                      type: string
+                  lastUpdated:
+                    type: string
+                    format: date-time
+
+  # Sequential Processing
+  /sequential/think:
+    post:
+      tags: [Sequential Processing]
+      summary: Multi-step sequential thinking process
+      description: |
+        Execute detailed multi-step reasoning and problem-solving with
+        structured thinking patterns and revisions.
+      operationId: sequentialThink
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [thought, nextThoughtNeeded, thoughtNumber, totalThoughts]
+              properties:
+                thought:
+                  type: string
+                  description: Current thinking step
+                nextThoughtNeeded:
+                  type: boolean
+                  description: Whether another thought step is needed
+                thoughtNumber:
+                  type: integer
+                  minimum: 1
+                  description: Current thought number
+                totalThoughts:
+                  type: integer
+                  minimum: 1
+                  description: Estimated total thoughts needed
+                isRevision:
+                  type: boolean
+                  description: Whether this revises previous thinking
+                revisesThought:
+                  type: integer
+                  minimum: 1
+                  description: Which thought is being reconsidered
+                branchFromThought:
+                  type: integer
+                  minimum: 1
+                  description: Branching point thought number
+                branchId:
+                  type: string
+                  description: Branch identifier
+                needsMoreThoughts:
+                  type: boolean
+                  description: If more thoughts are needed
+            example:
+              thought: "Analyzing the problem, I need to consider multiple factors..."
+              nextThoughtNeeded: true
+              thoughtNumber: 1
+              totalThoughts: 5
+              isRevision: false
+      responses:
+        '200':
+          description: Thinking step processed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  thoughtId:
+                    type: string
+                  processed:
+                    type: boolean
+                  nextStep:
+                    type: object
+                  analysis:
+                    type: string
+
+  # Playwright Automation
+  /playwright/navigate:
+    post:
+      tags: [Playwright Automation]
+      summary: Navigate to URL
+      description: Navigate browser to specified URL with error handling
+      operationId: playwrightNavigate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  description: URL to navigate to
+            example:
+              url: "https://example.com"
+      responses:
+        '200':
+          description: Navigation successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+                  status:
+                    type: string
+                  loadTime:
+                    type: number
+                  title:
+                    type: string
+
+  /playwright/screenshot:
+    post:
+      tags: [Playwright Automation]
+      summary: Take screenshot of current page
+      description: Capture screenshot with optional element targeting
+      operationId: playwrightScreenshot
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                filename:
+                  type: string
+                  description: File name for screenshot
+                fullPage:
+                  type: boolean
+                  default: false
+                  description: Capture full page
+                element:
+                  type: string
+                  description: Element to capture
+                type:
+                  type: string
+                  enum: [png, jpeg]
+                  default: png
+            example:
+              filename: "dashboard-screenshot.png"
+              fullPage: true
+              type: "png"
+      responses:
+        '200':
+          description: Screenshot captured
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  filename:
+                    type: string
+                  path:
+                    type: string
+                  size:
+                    type: integer
+                  dimensions:
+                    type: object
+                    properties:
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+
+  # GitHub Integration
+  /github/create-repository:
+    post:
+      tags: [GitHub Integration]
+      summary: Create new GitHub repository
+      description: Create repository in authenticated user account
+      operationId: githubCreateRepository
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  description: Repository name
+                description:
+                  type: string
+                  description: Repository description
+                private:
+                  type: boolean
+                  description: Whether repository should be private
+                autoInit:
+                  type: boolean
+                  description: Initialize with README.md
+            example:
+              name: "my-new-project"
+              description: "A sample project"
+              private: false
+              autoInit: true
+      responses:
+        '201':
+          description: Repository created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  full_name:
+                    type: string
+                  html_url:
+                    type: string
+                  clone_url:
+                    type: string
+                  private:
+                    type: boolean
+
+  /github/create-pull-request:
+    post:
+      tags: [GitHub Integration]
+      summary: Create pull request
+      description: Create pull request in specified repository
+      operationId: githubCreatePullRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [owner, repo, title, head, base]
+              properties:
+                owner:
+                  type: string
+                  description: Repository owner
+                repo:
+                  type: string
+                  description: Repository name
+                title:
+                  type: string
+                  description: Pull request title
+                body:
+                  type: string
+                  description: Pull request body
+                head:
+                  type: string
+                  description: Branch with changes
+                base:
+                  type: string
+                  description: Base branch for merge
+                draft:
+                  type: boolean
+                  description: Create as draft
+            example:
+              owner: "username"
+              repo: "my-project"
+              title: "Add new feature"
+              body: "This PR adds a new feature..."
+              head: "feature-branch"
+              base: "main"
+              draft: false
+      responses:
+        '201':
+          description: Pull request created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  number:
+                    type: integer
+                  title:
+                    type: string
+                  html_url:
+                    type: string
+                  state:
+                    type: string
+                  draft:
+                    type: boolean
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    BadRequest:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              code:
+                type: integer
+            example:
+              error: "validation_error"
+              message: "Invalid parameter provided"
+              code: 400
+
+    ServerError:
+      description: MCP server error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              server:
+                type: string
+              code:
+                type: integer
+            example:
+              error: "mcp_server_error"
+              message: "Server temporarily unavailable"
+              server: "perplexity"
+              code: 503
+
+  parameters:
+    TimeoutOverride:
+      name: X-Timeout-Override
+      in: header
+      description: Override default timeout for long-running operations
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 3600
+      example: 300
+
+    Priority:
+      name: X-Priority
+      in: header
+      description: Request priority level
+      schema:
+        type: string
+        enum: [low, normal, high, urgent]
+        default: normal
+
+    TraceId:
+      name: X-Trace-Id
+      in: header
+      description: Request tracing identifier
+      schema:
+        type: string
+        pattern: '^[a-f0-9-]+$'

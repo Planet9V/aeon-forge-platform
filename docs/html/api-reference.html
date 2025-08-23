@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Reference - SuperClaude/Claude-Flow</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .nav-breadcrumb {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .nav-breadcrumb a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        .endpoint {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            overflow: hidden;
+        }
+        .endpoint-header {
+            padding: 1rem 1.5rem;
+            background: #e9ecef;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .endpoint-body {
+            padding: 1.5rem;
+        }
+        .method {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-right: 1rem;
+        }
+        .method.get { background: #28a745; color: white; }
+        .method.post { background: #007bff; color: white; }
+        .method.put { background: #ffc107; color: black; }
+        .method.delete { background: #dc3545; color: white; }
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            border-radius: 6px;
+            padding: 1rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.9rem;
+        }
+        .response-example {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .parameter {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 6px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .nav-footer {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-footer a {
+            color: #3498db;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border: 1px solid #3498db;
+            border-radius: 4px;
+        }
+        h1 { color: #2c3e50; }
+        h2 { color: #34495e; border-bottom: 2px solid #3498db; padding-bottom: 0.5rem; }
+        h3 { color: #495057; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        table th, table td {
+            border: 1px solid #dee2e6;
+            padding: 0.75rem;
+            text-align: left;
+        }
+        table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        .auth-info {
+            background: #cff4fc;
+            border-left: 4px solid #0dcaf0;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-breadcrumb">
+        🏠 <a href="../index.html">Documentation Home</a> / 
+        🔧 <a href="#api-reference">API & Development</a> / 
+        📡 API Reference
+    </div>
+
+    <div class="content">
+        <h1>📡 API Reference</h1>
+        <p><strong>Complete REST API documentation for SuperClaude/Claude-Flow integration</strong></p>
+
+        <div class="auth-info">
+            <strong>🔑 Authentication:</strong> All API endpoints require authentication using API keys. Include your API key in the <code>Authorization: Bearer {your-api-key}</code> header.
+        </div>
+
+        <h2>🌐 Base URL & Versioning</h2>
+        <div class="code-block">Base URL: http://localhost:3000/api/v1
+Content-Type: application/json
+Authorization: Bearer {your-api-key}</div>
+
+        <h2>🤖 Agent Management</h2>
+
+        <div class="endpoint">
+            <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <strong>/api/v1/agents</strong>
+                <p>List all active agents in the swarm</p>
+            </div>
+            <div class="endpoint-body">
+                <h4>Query Parameters</h4>
+                <div class="parameter">
+                    <ul>
+                        <li><code>status</code> (string, optional) - Filter by status: <code>active</code>, <code>idle</code>, <code>busy</code></li>
+                        <li><code>type</code> (string, optional) - Filter by agent type</li>
+                        <li><code>limit</code> (integer, optional) - Limit results (default: 50)</li>
+                    </ul>
+                </div>
+
+                <h4>Response Example</h4>
+                <div class="response-example">
+                    <div class="code-block">{
+  "success": true,
+  "data": {
+    "agents": [
+      {
+        "id": "researcher_1705932847_abc123",
+        "type": "researcher",
+        "status": "active",
+        "capabilities": ["analysis", "investigation", "documentation"],
+        "performance": {
+          "tasksCompleted": 42,
+          "averageResponseTime": 250,
+          "successRate": 0.95
+        },
+        "createdAt": "2025-01-23T10:30:00Z",
+        "lastActivity": "2025-01-23T15:45:30Z"
+      }
+    ],
+    "totalCount": 6,
+    "activeCount": 4
+  }
+}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="endpoint">
+            <div class="endpoint-header">
+                <span class="method post">POST</span>
+                <strong>/api/v1/agents</strong>
+                <p>Spawn a new agent with specified capabilities</p>
+            </div>
+            <div class="endpoint-body">
+                <h4>Request Body</h4>
+                <div class="code-block">{
+  "type": "coder",
+  "capabilities": ["implementation", "refactoring", "optimization"],
+  "configuration": {
+    "maxConcurrency": 3,
+    "timeout": 30000,
+    "priority": "high"
+  }
+}</div>
+
+                <h4>Response Example</h4>
+                <div class="response-example">
+                    <div class="code-block">{
+  "success": true,
+  "data": {
+    "agent": {
+      "id": "coder_1705933000_def456",
+      "type": "coder",
+      "status": "active",
+      "capabilities": ["implementation", "refactoring", "optimization"],
+      "spawnTime": 1.2,
+      "createdAt": "2025-01-23T15:50:00Z"
+    }
+  },
+  "message": "Agent spawned successfully"
+}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="endpoint">
+            <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <strong>/api/v1/agents/{agentId}</strong>
+                <p>Get detailed information about a specific agent</p>
+            </div>
+            <div class="endpoint-body">
+                <h4>Path Parameters</h4>
+                <div class="parameter">
+                    <code>agentId</code> (string, required) - Unique agent identifier
+                </div>
+
+                <h4>Response Example</h4>
+                <div class="response-example">
+                    <div class="code-block">{
+  "success": true,
+  "data": {
+    "agent": {
+      "id": "researcher_1705932847_abc123",
+      "type": "researcher",
+      "status": "active",
+      "capabilities": ["analysis", "investigation", "documentation"],
+      "currentTasks": [
+        {
+          "taskId": "task_789",
+          "description": "Analyze code quality metrics",
+          "startedAt": "2025-01-23T15:40:00Z"
+        }
+      ],
+      "performance": {
+        "tasksCompleted": 42,
+        "averageResponseTime": 250,
+        "successRate": 0.95,
+        "totalRuntime": 3600000
+      },
+      "memoryUsage": {
+        "current": "24MB",
+        "peak": "32MB"
+      }
+    }
+  }
+}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="endpoint">
+            <div class="endpoint-header">
+                <span class="method delete">DELETE</span>
+                <strong>/api/v1/agents/{agentId}</strong>
+                <p>Terminate a specific agent</p>
+            </div>
+            <div class="endpoint-body">
+                <h4>Response Example</h4>
+                <div class="response-example">
+                    <div class="code-block">{
+  "success": true,
+  "message": "Agent terminated successfully",
+  "data": {
+    "terminatedAt": "2025-01-23T16:00:00Z",
+    "finalStats": {
+      "tasksCompleted": 42,
+      "totalRuntime": 3600000
+    }
+  }
+}</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>📋 Task Orchestration</h2>
+
+        <div class="endpoint">
+            <div class="endpoint-header">
+                <span class="method post">POST</span>
+                <strong>/api/v1/tasks</strong>
+                <p>Create and orchestrate a new task</p>
+            </div>
+            <div class="endpoint-body">
+                <h4>Request Body</h4>
+                <div class="code-block">{
+  "description": "Analyze performance bottlenecks in authentication service",
+  "type": "analysis",
+  "priority": "high",
+  "requirements": {
+    "agentTypes": ["researcher", "performance"],
+    "maxAgents": 3,
+    "timeout": 300000
+  },
+  "context": {
+    "files": ["/src/auth/service.js", "/src/auth/middleware.js"],
+    "focus": "performance"
+  }
+}</div>
+
+                <h4>Response Example</h4>
+                <div class="response-example">
+                    <div class="code-block">{
+  "success": true,
+  "data": {
+    "task": {
+      "taskId": "task_1705933200_ghi789",
+      "status": "queued",
+      "assignedAgents": [],
+      "estimatedDuration": 240000,
+      "createdAt": "2025-01-23T16:00:00Z"
+    }
+  }
+}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="endpoint">
+            <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <strong>/api/v1/tasks/{taskId}</strong>
+                <p>Get task status and results</p>
+            </div>
+            <div class="endpoint-body">
+                <h4>Response Example (In Progress)</h4>
+                <div class="response-example">
+                    <div class="code-block">{
+  "success": true,
+  "data": {
+    "task": {
+      "taskId": "task_1705933200_ghi789",
+      "status": "in_progress",
+      "progress": 65,
+      "assignedAgents": [
+        {
+          "agentId": "researcher_1705932847_abc123",
+          "role": "analysis",
+          "status": "active"
+        }
+      ],
+      "intermediateResults": [
+        {
+          "step": "file_analysis",
+          "completion": 100,
+          "findings": ["High memory usage in auth middleware"]
+        }
+      ],
+      "estimatedCompletion": "2025-01-23T16:04:00Z"
+    }
+  }
+}</div>
+                </div>
+
+                <h4>Response Example (Completed)</h4>
+                <div class="response-example">
+                    <div class="code-block">{
+  "success": true,
+  "data": {
+    "task": {
+      "taskId": "task_1705933200_ghi789",
+      "status": "completed",
+      "progress": 100,
+      "results": {
+        "summary": "Performance analysis completed successfully",
+        "findings": [
+          {
+            "issue": "Memory leak in authentication middleware",
+            "severity": "high",
+            "location": "/src/auth/middleware.js:45-67",
+            "recommendation": "Implement proper cleanup in session handling"
+          }
+        ],
+        "metrics": {
+          "analysisTime": 240000,
+          "filesAnalyzed": 2,
+          "issuesFound": 3
+        }
+      },
+      "completedAt": "2025-01-23T16:04:00Z"
+    }
+  }
+}</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>🧠 Memory Management</h2>
+
+        <div class="endpoint">
+            <div class="endpoint-header">
+                <span class="method post">POST</span>
+                <strong>/api/v1/memory</strong>
+                <p>Store data in persistent memory</p>
+            </div>
+            <div class="endpoint-body">
+                <h4>Request Body</h4>
+                <div class="code-block">{
+  "key": "project_config",
+  "value": {
+    "framework": "react",
+    "version": "18.2.0",
+    "testingLibrary": "jest"
+  },
+  "namespace": "project_settings",
+  "ttl": 86400,
+  "metadata": {
+    "source": "api",
+    "category": "configuration"
+  }
+}</div>
+
+                <h4>Response Example</h4>
+                <div class="response-example">
+                    <div class="code-block">{
+  "success": true,
+  "data": {
+    "memoryId": 1024,
+    "key": "project_config",
+    "namespace": "project_settings",
+    "expiresAt": "2025-01-24T16:00:00Z"
+  }
+}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="endpoint">
+            <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <strong>/api/v1/memory/{key}</strong>
+                <p>Retrieve data from memory</p>
+            </div>
+            <div class="endpoint-body">
+                <h4>Query Parameters</h4>
+                <div class="parameter">
+                    <code>namespace</code> (string, optional) - Memory namespace (default: "default")
+                </div>
+
+                <h4>Response Example</h4>
+                <div class="response-example">
+                    <div class="code-block">{
+  "success": true,
+  "data": {
+    "key": "project_config",
+    "value": {
+      "framework": "react",
+      "version": "18.2.0",
+      "testingLibrary": "jest"
+    },
+    "namespace": "project_settings",
+    "metadata": {
+      "source": "api",
+      "category": "configuration"
+    },
+    "createdAt": "2025-01-23T16:00:00Z",
+    "updatedAt": "2025-01-23T16:00:00Z"
+  }
+}</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>🏥 System Health & Metrics</h2>
+
+        <div class="endpoint">
+            <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <strong>/api/v1/health</strong>
+                <p>Get overall system health status</p>
+            </div>
+            <div class="endpoint-body">
+                <h4>Response Example</h4>
+                <div class="response-example">
+                    <div class="code-block">{
+  "success": true,
+  "data": {
+    "status": "healthy",
+    "components": {
+      "database": {
+        "status": "healthy",
+        "responseTime": 15,
+        "connections": 2
+      },
+      "agents": {
+        "status": "healthy",
+        "activeCount": 6,
+        "totalTasks": 150,
+        "averageResponseTime": 250
+      },
+      "memory": {
+        "status": "healthy",
+        "usage": "48MB",
+        "entries": 1024
+      }
+    },
+    "uptime": 86400,
+    "version": "v2.0.0-alpha.91"
+  }
+}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="endpoint">
+            <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <strong>/api/v1/metrics</strong>
+                <p>Get detailed performance metrics</p>
+            </div>
+            <div class="endpoint-body">
+                <h4>Query Parameters</h4>
+                <div class="parameter">
+                    <ul>
+                        <li><code>timeframe</code> (string, optional) - Time range: <code>1h</code>, <code>24h</code>, <code>7d</code></li>
+                        <li><code>category</code> (string, optional) - Metric category: <code>performance</code>, <code>agents</code>, <code>memory</code></li>
+                    </ul>
+                </div>
+
+                <h4>Response Example</h4>
+                <div class="response-example">
+                    <div class="code-block">{
+  "success": true,
+  "data": {
+    "timeframe": "24h",
+    "metrics": {
+      "performance": {
+        "averageResponseTime": 245,
+        "taskCompletionRate": 95.2,
+        "tokenEfficiency": 32.3,
+        "speedImprovement": 2.8
+      },
+      "agents": {
+        "totalSpawned": 24,
+        "averageLifetime": 3600,
+        "successRate": 94.5
+      },
+      "system": {
+        "memoryUsage": "48MB",
+        "cpuUsage": "15%",
+        "diskUsage": "2.1GB"
+      }
+    }
+  }
+}</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>🔑 Error Codes</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Description</th>
+                    <th>Resolution</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>400</td>
+                    <td>Bad Request - Invalid parameters</td>
+                    <td>Check request format and required parameters</td>
+                </tr>
+                <tr>
+                    <td>401</td>
+                    <td>Unauthorized - Invalid API key</td>
+                    <td>Verify API key in Authorization header</td>
+                </tr>
+                <tr>
+                    <td>404</td>
+                    <td>Not Found - Resource not found</td>
+                    <td>Check resource ID and endpoint path</td>
+                </tr>
+                <tr>
+                    <td>429</td>
+                    <td>Rate Limited - Too many requests</td>
+                    <td>Reduce request frequency or implement backoff</td>
+                </tr>
+                <tr>
+                    <td>500</td>
+                    <td>Internal Server Error</td>
+                    <td>Check system health and logs</td>
+                </tr>
+                <tr>
+                    <td>503</td>
+                    <td>Service Unavailable - System overloaded</td>
+                    <td>Wait and retry, or reduce agent count</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>💡 SDK & Examples</h2>
+
+        <h3>JavaScript/Node.js Example</h3>
+        <div class="code-block">const SuperClaudeAPI = require('@superclaude/api-client');
+
+const client = new SuperClaudeAPI({
+  apiKey: process.env.SUPERCLAUDE_API_KEY,
+  baseURL: 'http://localhost:3000/api/v1'
+});
+
+// Spawn an agent
+const agent = await client.agents.spawn({
+  type: 'researcher',
+  capabilities: ['analysis', 'investigation']
+});
+
+// Create a task
+const task = await client.tasks.create({
+  description: 'Analyze code quality',
+  agentTypes: ['researcher'],
+  context: { files: ['./src/app.js'] }
+});
+
+// Monitor task progress
+const result = await client.tasks.waitForCompletion(task.taskId);</div>
+
+        <h3>Python Example</h3>
+        <div class="code-block">import superclaude
+
+client = superclaude.Client(
+    api_key=os.environ['SUPERCLAUDE_API_KEY'],
+    base_url='http://localhost:3000/api/v1'
+)
+
+# Spawn an agent
+agent = client.agents.spawn(
+    type='coder',
+    capabilities=['implementation', 'refactoring']
+)
+
+# Create and monitor task
+task = client.tasks.create(
+    description='Refactor authentication module',
+    agent_types=['coder'],
+    context={'files': ['./src/auth.js']}
+)
+
+result = client.tasks.wait_for_completion(task['taskId'])</div>
+
+        <h2>🔗 Related Documentation</h2>
+
+        <ul>
+            <li>🔑 <a href="authentication.html">Authentication Guide</a> - API key management</li>
+            <li>🤖 <a href="agent-spawning.html">Agent Spawning</a> - Detailed agent management</li>
+            <li>🧠 <a href="memory-management.html">Memory Management</a> - Persistent memory operations</li>
+            <li>📊 <a href="monitoring-setup.html">Monitoring Setup</a> - Health monitoring integration</li>
+            <li>🔧 <a href="troubleshooting.html">Troubleshooting</a> - Common API issues</li>
+        </ul>
+    </div>
+
+    <div class="nav-footer">
+        <a href="greenfield-deployment.html">← Previous: Greenfield Deployment</a>
+        <a href="authentication.html">Next: Authentication Guide →</a>
+    </div>
+
+    <script>
+        // Add copy functionality to code blocks
+        document.querySelectorAll('.code-block').forEach(block => {
+            block.style.position = 'relative';
+            block.addEventListener('mouseenter', function() {
+                if (!this.querySelector('.copy-btn')) {
+                    const copyBtn = document.createElement('button');
+                    copyBtn.innerHTML = '📋';
+                    copyBtn.className = 'copy-btn';
+                    copyBtn.style.cssText = 'position: absolute; top: 8px; right: 8px; background: #4a5568; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; opacity: 0.7;';
+                    copyBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        navigator.clipboard.writeText(block.textContent).then(() => {
+                            copyBtn.innerHTML = '✅';
+                            setTimeout(() => copyBtn.innerHTML = '📋', 2000);
+                        });
+                    });
+                    this.appendChild(copyBtn);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

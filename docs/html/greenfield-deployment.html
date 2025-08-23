@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greenfield Deployment Guide - SuperClaude/Claude-Flow</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .nav-breadcrumb {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .nav-breadcrumb a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        .phase {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .phase h3 {
+            margin: 0 0 1rem 0;
+            color: #495057;
+            border-bottom: 2px solid #28a745;
+            padding-bottom: 0.5rem;
+        }
+        .step {
+            background: #e8f5e8;
+            border-left: 4px solid #28a745;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            border-radius: 6px;
+            padding: 1rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.9rem;
+        }
+        .checklist {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 6px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .checklist ul {
+            margin: 0;
+            padding-left: 1.5rem;
+        }
+        .checklist li {
+            margin: 0.5rem 0;
+        }
+        .checklist input[type="checkbox"] {
+            margin-right: 0.5rem;
+            transform: scale(1.2);
+        }
+        .info-box {
+            background: #cff4fc;
+            border-left: 4px solid #0dcaf0;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+        .warning-box {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+        .nav-footer {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-footer a {
+            color: #3498db;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border: 1px solid #3498db;
+            border-radius: 4px;
+        }
+        h1 { color: #2c3e50; }
+        h2 { color: #34495e; border-bottom: 2px solid #3498db; padding-bottom: 0.5rem; }
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 1rem;
+            top: 0;
+            height: 100%;
+            width: 2px;
+            background: #28a745;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -1.5rem;
+            top: 0.5rem;
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            background: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-breadcrumb">
+        🏠 <a href="../index.html">Documentation Home</a> / 
+        📋 <a href="#deployment">Deployment Templates</a> / 
+        🌱 Greenfield Deployment
+    </div>
+
+    <div class="content">
+        <h1>🌱 Greenfield Deployment Guide</h1>
+        <p><strong>Complete deployment for new projects from scratch</strong></p>
+
+        <div class="info-box">
+            <strong>💡 Greenfield Overview:</strong> This guide provides step-by-step procedures for deploying the SuperClaude/Claude-Flow integration platform on new projects, starting from a clean environment.
+        </div>
+
+        <h2>📋 Pre-Deployment Checklist</h2>
+
+        <div class="checklist">
+            <h4>🏗️ Infrastructure Requirements</h4>
+            <ul>
+                <li><input type="checkbox"> Ubuntu 22.04 LTS, CentOS 8+, or macOS 12+</li>
+                <li><input type="checkbox"> 16GB RAM minimum, 32GB recommended</li>
+                <li><input type="checkbox"> 100GB available SSD storage</li>
+                <li><input type="checkbox"> 4+ CPU cores (8 recommended)</li>
+                <li><input type="checkbox"> Stable internet connection</li>
+            </ul>
+
+            <h4>🔑 Access Requirements</h4>
+            <ul>
+                <li><input type="checkbox"> Administrative/sudo privileges</li>
+                <li><input type="checkbox"> Outbound HTTPS (443), HTTP (80) access</li>
+                <li><input type="checkbox"> Claude Code CLI credentials</li>
+                <li><input type="checkbox"> Git repository access (if applicable)</li>
+            </ul>
+
+            <h4>📊 Business Requirements</h4>
+            <ul>
+                <li><input type="checkbox"> Deployment timeline approved</li>
+                <li><input type="checkbox"> Environment type defined (dev/staging/prod)</li>
+                <li><input type="checkbox"> Security requirements documented</li>
+                <li><input type="checkbox"> Performance expectations set</li>
+            </ul>
+        </div>
+
+        <h2>⏱️ Deployment Timeline</h2>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <strong>Phase 1:</strong> Infrastructure Setup (2-4 hours)
+            </div>
+            <div class="timeline-item">
+                <strong>Phase 2:</strong> Application Deployment (1-2 hours)
+            </div>
+            <div class="timeline-item">
+                <strong>Phase 3:</strong> Configuration & Security (1-2 hours)
+            </div>
+            <div class="timeline-item">
+                <strong>Phase 4:</strong> Testing & Validation (1 hour)
+            </div>
+            <div class="timeline-item">
+                <strong>Phase 5:</strong> Documentation & Handover (1 hour)
+            </div>
+        </div>
+
+        <h2>🚀 Phase 1: Infrastructure Setup</h2>
+
+        <div class="phase">
+            <h3>📦 Step 1: Operating System Preparation</h3>
+            
+            <div class="step">
+                <strong>System Updates & Dependencies</strong>
+                <div class="code-block">#!/bin/bash
+# Update system packages
+sudo apt update && sudo apt upgrade -y
+
+# Install essential packages
+sudo apt install -y curl wget git build-essential python3 python3-pip
+
+# Configure system limits
+echo "* soft nofile 65536" | sudo tee -a /etc/security/limits.conf
+echo "* hard nofile 65536" | sudo tee -a /etc/security/limits.conf</div>
+            </div>
+
+            <div class="step">
+                <strong>Security Hardening</strong>
+                <div class="code-block"># Configure firewall
+sudo ufw --force reset
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow ssh
+sudo ufw allow 3000:3010/tcp
+sudo ufw --force enable
+
+# Disable unnecessary services
+sudo systemctl disable cups bluetooth 2>/dev/null || true</div>
+            </div>
+        </div>
+
+        <div class="phase">
+            <h3>🛠️ Step 2: Runtime Environment Installation</h3>
+            
+            <div class="step">
+                <strong>Node.js 18 LTS Installation</strong>
+                <div class="code-block"># Install Node.js 18 LTS
+curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+sudo apt-get install -y nodejs
+
+# Verify installation
+node --version  # Should show v18.x.x
+npm --version   # Should show 9.x.x or higher</div>
+            </div>
+
+            <div class="step">
+                <strong>Docker Installation (Optional)</strong>
+                <div class="code-block"># Install Docker for Neo4j support
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker $USER
+
+# Install Docker Compose
+sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+sudo chmod +x /usr/local/bin/docker-compose</div>
+            </div>
+        </div>
+
+        <h2>🎯 Phase 2: Application Deployment</h2>
+
+        <div class="phase">
+            <h3>📁 Step 1: Project Initialization</h3>
+            
+            <div class="step">
+                <strong>Create Project Structure</strong>
+                <div class="code-block"># Set deployment variables
+export PROJECT_NAME="superclaude-platform"
+export ENVIRONMENT="development"  # or "staging" or "production"
+
+# Create project directory
+sudo mkdir -p "/opt/$PROJECT_NAME"
+sudo chown $USER:$USER "/opt/$PROJECT_NAME"
+cd "/opt/$PROJECT_NAME"
+
+# Initialize Node.js project
+npm init -y
+npm pkg set name "$PROJECT_NAME"
+npm pkg set description "SuperClaude/Claude-Flow integration platform"
+
+# Create directory structure
+mkdir -p {src,tests,docs,config,scripts,logs,backups,tmp}
+mkdir -p .swarm config/{security,database,agents}</div>
+            </div>
+
+            <div class="step">
+                <strong>Install Claude-Flow Framework</strong>
+                <div class="code-block"># Install Claude-Flow and core dependencies
+npm install claude-flow@alpha
+npm install --save sqlite3 winston joi dotenv ws
+
+# Install development dependencies
+npm install --save-dev typescript @types/node jest eslint prettier
+
+# Verify installation
+npx claude-flow --version</div>
+            </div>
+        </div>
+
+        <div class="phase">
+            <h3>🗄️ Step 2: Database Setup</h3>
+            
+            <div class="step">
+                <strong>SQLite Database Initialization</strong>
+                <div class="code-block"># Initialize SQLite database
+mkdir -p .swarm
+npx claude-flow db init --database-path .swarm/memory.db
+
+# Verify database creation
+sqlite3 .swarm/memory.db "SELECT COUNT(*) FROM sqlite_master WHERE type='table';"</div>
+            </div>
+
+            <div class="step">
+                <strong>Neo4j Setup (Optional)</strong>
+                <div class="code-block"># Start Neo4j container
+docker run -d \
+  --name "${PROJECT_NAME}_neo4j" \
+  --publish 7474:7474 \
+  --publish 7687:7687 \
+  --volume $(pwd)/neo4j/data:/data \
+  --env NEO4J_AUTH=neo4j/superclaude2025! \
+  neo4j:5.15-community
+
+# Wait and test connectivity
+sleep 30
+docker exec "${PROJECT_NAME}_neo4j" cypher-shell -u neo4j -p superclaude2025! "RETURN 'Connected'"</div>
+            </div>
+        </div>
+
+        <h2>⚙️ Phase 3: Configuration & Security</h2>
+
+        <div class="phase">
+            <h3>🔧 Step 1: Environment Configuration</h3>
+            
+            <div class="step">
+                <strong>Create Environment File</strong>
+                <div class="code-block"># Create .env configuration
+cat > .env << EOF
+# Environment Configuration
+NODE_ENV=$ENVIRONMENT
+PROJECT_NAME=$PROJECT_NAME
+
+# Claude-Flow Configuration
+CLAUDE_FLOW_VERSION=v2.0.0-alpha.91
+AGENT_MAX_COUNT=6
+SWARM_TOPOLOGY=mesh
+
+# Database Configuration
+SQLITE_PATH=.swarm/memory.db
+NEO4J_URI=bolt://localhost:7687
+NEO4J_USERNAME=neo4j
+NEO4J_PASSWORD=superclaude2025!
+
+# Performance Configuration
+TOKEN_REDUCTION_TARGET=32.3
+SPEED_IMPROVEMENT_TARGET=2.8
+MEMORY_USAGE_THRESHOLD=85
+
+# Security Configuration
+ENABLE_AUTH=true
+SESSION_TIMEOUT=3600
+ENCRYPTION_ENABLED=true
+AUDIT_LOGGING=true
+EOF
+
+# Set secure permissions
+chmod 600 .env</div>
+            </div>
+
+            <div class="step">
+                <strong>Create CLAUDE.md Configuration</strong>
+                <div class="code-block"># Create Claude Code project configuration
+cat > CLAUDE.md << 'EOF'
+# Claude Code Configuration - SuperClaude/Claude-Flow Platform
+
+## 🚀 Auto-Initialization
+```bash
+bash scripts/startup-initialization.sh
+```
+
+## Available Commands
+- `npm run start` - Initialize all systems
+- `npm run health` - System health check
+- `npm test` - Run test suite
+- `npx claude-flow swarm status` - Check agent status
+
+## Performance Benefits
+- 84.8% SWE-Bench solve rate
+- 32.3% token reduction
+- 2.8-4.4x speed improvement
+EOF</div>
+            </div>
+        </div>
+
+        <div class="phase">
+            <h3>🔒 Step 2: Security Setup</h3>
+            
+            <div class="step">
+                <strong>Generate Security Keys</strong>
+                <div class="code-block"># Create security directory
+mkdir -p config/security/keys
+
+# Generate API keys (placeholder - implement actual key generation)
+openssl rand -hex 32 > config/security/keys/admin.key
+openssl rand -hex 32 > config/security/keys/default.key
+
+# Set secure permissions
+chmod 700 config/security
+chmod 600 config/security/keys/*</div>
+            </div>
+
+            <div class="step">
+                <strong>Database Encryption Setup</strong>
+                <div class="code-block"># Enable database encryption (SQLite)
+cat > config/database.json << EOF
+{
+  "sqlite": {
+    "path": ".swarm/memory.db",
+    "options": {
+      "timeout": 30000,
+      "enableWAL": true,
+      "enableForeignKeys": true,
+      "enableEncryption": true
+    }
+  }
+}
+EOF</div>
+            </div>
+        </div>
+
+        <h2>🧪 Phase 4: Testing & Validation</h2>
+
+        <div class="phase">
+            <h3>✅ Step 1: System Validation</h3>
+            
+            <div class="step">
+                <strong>Initialize and Test AI Systems</strong>
+                <div class="code-block"># Initialize swarm
+npx claude-flow swarm init --topology mesh --max-agents 6
+
+# Spawn test agents
+npx claude-flow agent spawn researcher --capabilities analysis,testing
+npx claude-flow agent spawn coder --capabilities implementation,testing
+
+# Run health check
+npx claude-flow health check --comprehensive
+
+# Performance benchmark
+npx claude-flow benchmark run --quick</div>
+            </div>
+
+            <div class="step">
+                <strong>Integration Testing</strong>
+                <div class="code-block"># Test database connectivity
+sqlite3 .swarm/memory.db "SELECT 1;"
+
+# Test MCP integration (if Claude CLI available)
+claude mcp list | grep -q "claude-flow" && echo "MCP: OK" || echo "MCP: Not configured"
+
+# Test agent functionality
+npx claude-flow agent list
+npx claude-flow task orchestrate "test task" --timeout 30</div>
+            </div>
+        </div>
+
+        <h2>📚 Phase 5: Documentation & Handover</h2>
+
+        <div class="phase">
+            <h3>📋 Step 1: Generate Documentation</h3>
+            
+            <div class="step">
+                <strong>Create Deployment Summary</strong>
+                <div class="code-block"># Generate deployment summary
+cat > docs/deployment-summary.md << EOF
+# Deployment Summary - $(date)
+
+## System Configuration
+- **Project**: $PROJECT_NAME
+- **Environment**: $ENVIRONMENT
+- **Claude-Flow Version**: v2.0.0-alpha.91
+- **Database**: SQLite + Neo4j (optional)
+- **Agents**: 6 core agents
+
+## Quick Commands
+\`\`\`bash
+npm run start          # Initialize systems
+npm run health         # Health check
+npx claude-flow agent list  # List agents
+\`\`\`
+
+## Support
+- Logs: logs/
+- Config: config/
+- Backups: backups/
+EOF</div>
+            </div>
+
+            <div class="step">
+                <strong>Create Operations Runbook</strong>
+                <div class="code-block"># Create operations runbook
+cat > docs/operations-runbook.md << 'EOF'
+# Operations Runbook
+
+## Daily Operations
+- Check system health: `npm run health`
+- Review logs: `tail -f logs/*.log`
+- Verify backups: `ls -la backups/`
+
+## Weekly Operations
+- Update dependencies: `npm update`
+- Performance review: `npx claude-flow benchmark run`
+- Security audit: Review access logs
+
+## Emergency Procedures
+- System restart: `bash scripts/restart-systems.sh`
+- Database recovery: `bash scripts/database-recovery.sh`
+EOF</div>
+            </div>
+        </div>
+
+        <div class="warning-box">
+            <strong>⚠️ Important Notes:</strong>
+            <ul>
+                <li>Always test deployment procedures in a development environment first</li>
+                <li>Keep backup copies of configuration files</li>
+                <li>Monitor system resources during initial deployment</li>
+                <li>Verify firewall rules don't block required ports</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <strong>🎯 Success Criteria:</strong>
+            <ul>
+                <li>✅ All health checks pass</li>
+                <li>✅ Agents spawn successfully</li>
+                <li>✅ Database operations functional</li>
+                <li>✅ No critical errors in logs</li>
+                <li>✅ Performance benchmarks meet targets</li>
+            </ul>
+        </div>
+
+        <h2>🔗 Related Guides</h2>
+
+        <ul>
+            <li>📋 <a href="system-requirements.html">System Requirements</a> - Detailed hardware and software requirements</li>
+            <li>🔧 <a href="brownfield-integration.html">Brownfield Integration</a> - For existing projects</li>
+            <li>🐳 <a href="docker-deployment.html">Docker Deployment</a> - Container-based deployment</li>
+            <li>📊 <a href="monitoring-setup.html">Monitoring Setup</a> - Post-deployment monitoring</li>
+            <li>👥 <a href="team-onboarding.html">Team Onboarding</a> - Getting your team started</li>
+        </ul>
+    </div>
+
+    <div class="nav-footer">
+        <a href="system-architecture.html">← Previous: System Architecture</a>
+        <a href="brownfield-integration.html">Next: Brownfield Integration →</a>
+    </div>
+
+    <script>
+        // Interactive checklist functionality
+        document.querySelectorAll('.checklist input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const li = this.parentElement;
+                if (this.checked) {
+                    li.style.opacity = '0.7';
+                    li.style.textDecoration = 'line-through';
+                } else {
+                    li.style.opacity = '1';
+                    li.style.textDecoration = 'none';
+                }
+            });
+        });
+
+        // Add copy functionality to code blocks
+        document.querySelectorAll('.code-block').forEach(block => {
+            block.style.position = 'relative';
+            block.addEventListener('mouseenter', function() {
+                if (!this.querySelector('.copy-btn')) {
+                    const copyBtn = document.createElement('button');
+                    copyBtn.innerHTML = '📋 Copy';
+                    copyBtn.className = 'copy-btn';
+                    copyBtn.style.cssText = 'position: absolute; top: 10px; right: 10px; background: #4a5568; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;';
+                    copyBtn.addEventListener('click', function() {
+                        navigator.clipboard.writeText(block.textContent).then(() => {
+                            copyBtn.innerHTML = '✅ Copied!';
+                            setTimeout(() => copyBtn.innerHTML = '📋 Copy', 2000);
+                        });
+                    });
+                    this.appendChild(copyBtn);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
